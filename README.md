@@ -120,12 +120,12 @@ Wall (side view)
 
 ### Costs
 
-| Item | Unit Price | Qty | Total | Link |
-|---|---:|---:|---:|---|
-| [Kattokannake Dinox 19 cm, karabiinilla](https://www.dinox.fi/fi/tuote/yhden-nivelen-kattokannatin) | 14.90 EUR | 2 | 29.80 EUR | - |
-| [Asennusruuvisetti](https://www.dinox.fi/fi/tuote/asennusruuvisetti-4-kpl) | 9.90 EUR | 2 | 19.80 EUR | - |
-| Toimitus | 5.95 EUR | 1 | 5.95 EUR | - |
-| **Total** |  |  | **55.55 EUR** |  |
+| Item | Unit Price | Qty | Total |
+|---|---:|---:|---:|
+| [Kattokannake Dinox 19 cm, karabiinilla](https://www.dinox.fi/fi/tuote/yhden-nivelen-kattokannatin) | 14.90 EUR | 2 | 29.80 EUR |
+| [Asennusruuvisetti](https://www.dinox.fi/fi/tuote/asennusruuvisetti-4-kpl) | 9.90 EUR | 2 | 19.80 EUR |
+| Toimitus | 5.95 EUR | 1 | 5.95 EUR |
+| **Total** |  |  | **55.55 EUR** |
 
 ### Handle Recommendation
 
