@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strength Balance Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --bg-accent: #e9eff6;
+    --surface: #ffffff;
+    --surface-soft: #f7f9fc;
+    --surface-muted: #eef3f8;
+    --text: #18212f;
+    --text-muted: #5f6b7c;
+    --text-soft: #7a8699;
+    --border: #d9e2ec;
+    --border-strong: #c8d3e0;
+    --accent: #15803d;
+    --accent-strong: #166534;
+    --accent-soft: rgba(21, 128, 61, 0.12);
+    --value: #b45309;
+    --success: #15803d;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: linear-gradient(180deg, var(--bg) 0%, var(--bg-accent) 100%); color: var(--text); font-family: 'DM Sans', sans-serif; padding: 2rem 1rem; min-height: 100vh; }
+  .container { max-width: 740px; margin: 0 auto; }
+  .badge { font-size: 0.72rem; letter-spacing: 0.2em; color: var(--accent); font-family: 'DM Mono', monospace; margin-bottom: 0.5rem; text-transform: uppercase; }
+  h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2.5rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05); }
+  .card-label { font-size: 0.72rem; letter-spacing: 0.15em; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-bottom: 1.2rem; text-transform: uppercase; }
+  .mode-buttons { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .mode-btn { border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--text-muted); border-radius: 999px; padding: 0.45rem 0.8rem; font-family: 'DM Mono', monospace; font-size: 0.74rem; cursor: pointer; }
+  .mode-btn.active { border-color: var(--accent); color: var(--accent-strong); background: var(--accent-soft); }
+  .input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; }
+  .field label { display: block; font-size: 0.73rem; color: var(--text-muted); margin-bottom: 0.4rem; font-family: 'DM Mono', monospace; }
+  .field-row { display: flex; align-items: center; gap: 0.4rem; }
+  .field input { width: 100%; background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 8px; padding: 0.5rem 0.6rem; color: var(--text); font-size: 1rem; font-weight: 600; outline: none; font-family: 'DM Mono', monospace; }
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field .unit { color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; }
+  .formula-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text-muted); line-height: 2; }
+  .formula-card .flabel { color: var(--text-soft); margin-bottom: 0.3rem; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; display: block; }
+  .formula-card span.val { color: var(--value); }
+  .stat { margin-bottom: 1.4rem; }
+  .stat-header { display: flex; justify-content: space-between; margin-bottom: 0.3rem; font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text-soft); }
+  .stat-header .stat-name { color: var(--text); font-weight: 600; font-size: 0.85rem; }
+  .track { position: relative; height: 10px; background: #e4eaf1; border: 1px solid var(--border); border-radius: 6px; overflow: visible; }
+  .range-zone { position: absolute; height: 100%; background: rgba(21, 128, 61, 0.16); border-radius: 4px; border: 1px solid rgba(21, 128, 61, 0.28); }
+  .ideal-line { position: absolute; width: 2px; height: 100%; background: var(--accent); border-radius: 2px; transform: translateX(-50%); }
+  .bar { height: 100%; border-radius: 6px; transition: width 0.5s ease; }
+  .bar.green { background: linear-gradient(90deg, #22c55e, #15803d); }
+  .bar.red { background: linear-gradient(90deg, #ef4444, #dc2626); }
+  .stat-note { margin-top: 0.25rem; font-size: 0.72rem; font-family: 'DM Mono', monospace; }
+  .note-green { color: var(--success); }
+  .note-red { color: var(--danger); }
+  .rec { padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 0.8rem; }
+  .rec strong { color: inherit; }
+  .rec.bad { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .rec.warn { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+  .rec.good { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+  .error-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 0.75rem 1rem; margin-top: 1rem; font-size: 0.82rem; font-family: 'DM Mono', monospace; display: none; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="badge">Strength Analysis Tool</div>
+  <h1>Armwrestling<br><span>Balance Calculator</span></h1>
+  <p class="subtitle">Compares measured values against biomechanically optimal ratios</p>
+
+  <div class="card">
+    <div class="card-label">Athlete Measurements</div>
+    <div class="mode-buttons">
+      <button type="button" id="modeBiomech" class="mode-btn active" onclick="setMode('biomech')">Biomechanical Balance</button>
+      <button type="button" id="modeCompetitive" class="mode-btn" onclick="setMode('competitive')">Competitive Standards</button>
+    </div>
+    <div class="input-grid">
+      <div class="field"><label>Biceps</label><div class="field-row"><input type="number" id="biceps" value="" oninput="calculate()"><span class="unit">kg</span></div></div>
+      <div class="field"><label>Side Pressure</label><div class="field-row"><input type="number" id="sidePressure" value="" oninput="calculate()"><span class="unit">kg</span></div></div>
+      <div class="field"><label>Wrist</label><div class="field-row"><input type="number" id="wrist" value="" oninput="calculate()"><span class="unit">kg</span></div></div>
+      <div class="field"><label>Fingers</label><div class="field-row"><input type="number" id="fingers" value="" oninput="calculate()"><span class="unit">kg</span></div></div>
+      <div class="field" id="weightField"><label>Body Weight</label><div class="field-row"><input type="number" id="weight" value="" oninput="calculate()"><span class="unit">kg</span></div></div>
+    </div>
+    <div id="inputError" class="error-box"></div>
+  </div>
+
+  <div class="formula-card" id="formulaSection">
+    <span class="flabel">Formulas Applied</span>
+    <div><span id="f-base-label">Base = (biceps + side pressure) / 2</span> = <span class="val" id="f-base">—</span></div>
+    <div id="f-wrist-row">Target wrist = Base + 40% = <span class="val" id="f-wrist">—</span></div>
+    <div id="f-fingers-row">Target fingers = target wrist + 10% = <span class="val" id="f-fingers">—</span></div>
+    <div id="weightClassRow">Weight class: <span class="val" id="f-wclass">—</span> → biceps & side pressure target: <span class="val" id="f-range">—</span></div>
+  </div>
+
+  <div class="card" id="assessmentSection">
+    <div class="card-label">Balance Assessment</div>
+    <div id="stats"></div>
+  </div>
+
+  <div class="card" id="recommendationsSection">
+    <div class="card-label">Recommendations</div>
+    <div id="recs"></div>
+  </div>
+</div>
+
+<script>
+const WEIGHT_CATEGORIES = [
+  {
+    label: 'Under 80 kg',
+    biceps: { min: 45, max: 50 },
+    sidePressure: { min: 45, max: 50 },
+    wrist: { min: 63, max: 70 },
+    fingers: { min: 69.3, max: 77 }
+  },
+  {
+    label: 'Under 90 kg',
+    biceps: { min: 50, max: 55 },
+    sidePressure: { min: 50, max: 55 },
+    wrist: { min: 70, max: 77 },
+    fingers: { min: 77, max: 84.7 }
+  },
+  {
+    label: 'Under 100 kg',
+    biceps: { min: 55, max: 60 },
+    sidePressure: { min: 55, max: 60 },
+    wrist: { min: 77, max: 84 },
+    fingers: { min: 84.7, max: 92.4 }
+  },
+  {
+    label: '100+ kg',
+    biceps: { min: 60, minOnly: true },
+    sidePressure: { min: 60, minOnly: true },
+    wrist: { min: 84, minOnly: true },
+    fingers: { min: 92.4, minOnly: true }
+  }
+];
+
+function round1(value) {
+  return +value.toFixed(1);
+}
+
+function formatRange(target) {
+  return target.minOnly ? `>${target.min} kg` : `${target.min}-${target.max} kg`;
+}
+
+function getWeightCategory(weight) {
+  if (weight < 80) return WEIGHT_CATEGORIES[0];
+  if (weight < 90) return WEIGHT_CATEGORIES[1];
+  if (weight < 100) return WEIGHT_CATEGORIES[2];
+  return WEIGHT_CATEGORIES[3];
+}
+
+let currentMode = 'biomech';
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('modeBiomech').classList.toggle('active', mode === 'biomech');
+  document.getElementById('modeCompetitive').classList.toggle('active', mode === 'competitive');
+  document.getElementById('weightField').classList.toggle('hidden', mode !== 'competitive');
+  calculate();
+}
+
+function getNumericValue(id) {
+  const raw = document.getElementById(id).value;
+  if (raw.trim() === '') return NaN;
+  return +raw;
+}
+
+function parseInputs() {
+  return {
+    biceps: getNumericValue('biceps'),
+    sidePressure: getNumericValue('sidePressure'),
+    wrist: getNumericValue('wrist'),
+    fingers: getNumericValue('fingers'),
+    weight: getNumericValue('weight')
+  };
+}
+
+function validateInputs(values) {
+  const errors = [];
+  const requiredFields = [
+    ['Biceps', values.biceps],
+    ['Side pressure', values.sidePressure],
+    ['Wrist', values.wrist],
+    ['Fingers', values.fingers]
+  ];
+
+  if (currentMode === 'competitive') {
+    requiredFields.push(['Body weight', values.weight]);
+  }
+
+  for (const [, value] of requiredFields) {
+    if (!Number.isFinite(value)) return ['Please fill all required fields for the selected mode.'];
+  }
+
+  requiredFields.forEach(([label, value]) => {
+    if (value <= 0) errors.push(`${label} must be greater than 0 kg.`);
+    else if (value > 250) errors.push(`${label} exceeds the supported input range (250 kg).`);
+  });
+
+  return errors;
+}
+
+function resolveTargets(mode, category, upperArmTarget, targetWrist, targetFingers) {
+  if (mode === 'competitive') {
+    return {
+      biceps: category.biceps,
+      sidePressure: category.sidePressure,
+      wrist: category.wrist,
+      fingers: category.fingers
+    };
+  }
+
+  return {
+    biceps: { value: upperArmTarget },
+    sidePressure: { value: upperArmTarget },
+    wrist: { value: targetWrist },
+    fingers: { value: targetFingers }
+  };
+}
+
+function buildAssessment(values) {
+  const mode = currentMode;
+  const category = Number.isFinite(values.weight) ? getWeightCategory(values.weight) : null;
+  const avgBase = round1((values.biceps + values.sidePressure) / 2);
+  const upperArmTarget = round1(Math.max(values.biceps, values.sidePressure));
+  const targetWrist = round1(avgBase * 1.4);
+  const targetFingers = round1(targetWrist * 1.1);
+
+  return {
+    ...values,
+    mode,
+    category,
+    avgBase,
+    upperArmTarget,
+    targetWrist,
+    targetFingers,
+    targets: resolveTargets(mode, category, upperArmTarget, targetWrist, targetFingers)
+  };
+}
+
+function assessMetric(actual, target) {
+  if (target.value != null) {
+    const delta = round1(actual - target.value);
+    if (Math.abs(delta) <= 1) return { status: 'balanced', delta, label: `target ${target.value} kg` };
+    return {
+      status: delta > 0 ? 'above' : 'below',
+      delta,
+      label: `target ${target.value} kg`
+    };
+  }
+
+  if (target.minOnly) {
+    const delta = round1(actual - target.min);
+    if (delta > 0) return { status: 'balanced', delta, label: `>${target.min} kg` };
+    return { status: 'below', delta, label: `>${target.min} kg` };
+  }
+
+  if (actual < target.min) {
+    return { status: 'below', delta: round1(actual - target.min), label: `${target.min}-${target.max} kg` };
+  }
+  if (actual > target.max) {
+    return { status: 'above', delta: round1(actual - target.max), label: `${target.min}-${target.max} kg` };
+  }
+  return { status: 'balanced', delta: 0, label: `${target.min}-${target.max} kg` };
+}
+
+function renderStat(label, actual, target) {
+  const targetMax = target.value != null ? target.value : (target.max != null ? target.max : target.min);
+  const cap = Math.max(actual, targetMax, target.min || 0) * 1.3;
+  const actualPct = Math.min((actual / cap) * 100, 100);
+  const result = assessMetric(actual, target);
+  const color = result.status === 'below' ? 'red' : 'green';
+  const noteClass = result.status === 'below' ? 'note-red' : 'note-green';
+
+  let noteText = 'Balanced';
+  if (result.status === 'above') noteText = `Above target by ${Math.abs(result.delta)} kg`;
+  if (result.status === 'below') noteText = `Below target by ${Math.abs(result.delta)} kg`;
+
+  const idealLinePct = target.value != null ? (target.value / cap) * 100 : null;
+  const rangeMinPct = target.min != null ? (target.min / cap) * 100 : null;
+  const rangeMaxPct = target.max != null ? (target.max / cap) * 100 : null;
+
+  return `
+    <div class="stat">
+      <div class="stat-header">
+        <span class="stat-name">${label}</span>
+        <span>
+          <span style="color:${result.status === 'below' ? 'var(--danger)' : 'var(--success)'}; font-weight:700">${round1(actual)} kg</span>
+          <span style="color:var(--text-muted)"> / ${result.label}</span>
+        </span>
+      </div>
+      <div class="track">
+        ${rangeMinPct != null && rangeMaxPct != null ? `<div class="range-zone" style="left:${rangeMinPct}%;width:${rangeMaxPct - rangeMinPct}%"></div>` : ''}
+        ${idealLinePct != null ? `<div class="ideal-line" style="left:${idealLinePct}%"></div>` : ''}
+        <div class="bar ${color}" style="width:${actualPct}%"></div>
+      </div>
+      <div class="stat-note ${noteClass}">${noteText}</div>
+    </div>`;
+}
+
+function buildRecommendations(data) {
+  const recs = [];
+  const bicepsResult = assessMetric(data.biceps, data.targets.biceps);
+  const sideResult = assessMetric(data.sidePressure, data.targets.sidePressure);
+  const wristResult = assessMetric(data.wrist, data.targets.wrist);
+  const fingersResult = assessMetric(data.fingers, data.targets.fingers);
+  const metricResults = [
+    ['Biceps', bicepsResult],
+    ['Side Pressure', sideResult],
+    ['Wrist', wristResult],
+    ['Fingers', fingersResult]
+  ];
+
+  metricResults.forEach(([name, result]) => {
+    if (result.status === 'below') {
+      recs.push(`<div class="rec bad">🔴 <strong>${name}</strong> is ${Math.abs(result.delta)} kg below ${result.label}.</div>`);
+      return;
+    }
+    if (result.status === 'above') {
+      recs.push(`<div class="rec good">🟢 <strong>${name}</strong> is ${Math.abs(result.delta)} kg above ${result.label}.</div>`);
+      return;
+    }
+    recs.push(`<div class="rec good">🟢 <strong>${name}</strong> meets ${result.label}.</div>`);
+  });
+
+  if (data.mode === 'competitive' && metricResults.every(([, result]) => result.status !== 'below')) {
+    recs.push(`<div class="rec good">🟢 You currently meet competitive standards for ${data.category.label}.</div>`);
+  }
+
+  return recs.join('');
+}
+
+function renderFormulaCard(data) {
+  document.getElementById('f-base-label').textContent = 'Base = (biceps + side pressure) / 2';
+  document.getElementById('f-base').textContent = `${data.avgBase} kg`;
+  document.getElementById('f-wrist').textContent = `${data.targetWrist} kg`;
+  document.getElementById('f-fingers').textContent = `${data.targetFingers} kg`;
+  document.getElementById('weightClassRow').classList.toggle('hidden', data.mode !== 'competitive');
+
+  if (data.mode === 'competitive') {
+    document.getElementById('f-wclass').textContent = data.category.label;
+    document.getElementById('f-range').textContent = formatRange(data.category.biceps);
+  }
+}
+
+function setResultSectionsVisible(visible) {
+  document.getElementById('formulaSection').classList.toggle('hidden', !visible);
+  document.getElementById('assessmentSection').classList.toggle('hidden', !visible);
+  document.getElementById('recommendationsSection').classList.toggle('hidden', !visible);
+}
+
+function calculate() {
+  const values = parseInputs();
+  const errors = validateInputs(values);
+  const errorEl = document.getElementById('inputError');
+
+  if (errors.length) {
+    setResultSectionsVisible(false);
+    errorEl.style.display = errors[0].startsWith('Please fill') ? 'none' : 'block';
+    errorEl.textContent = errors[0];
+    document.getElementById('stats').innerHTML = '';
+    document.getElementById('recs').innerHTML = '';
+    return;
+  }
+
+  setResultSectionsVisible(true);
+  errorEl.style.display = 'none';
+  const data = buildAssessment(values);
+  renderFormulaCard(data);
+
+  document.getElementById('stats').innerHTML =
+    renderStat('Biceps', data.biceps, data.targets.biceps) +
+    renderStat('Side Pressure', data.sidePressure, data.targets.sidePressure) +
+    renderStat('Wrist', data.wrist, data.targets.wrist) +
+    renderStat('Fingers', data.fingers, data.targets.fingers);
+  document.getElementById('recs').innerHTML = buildRecommendations(data);
+}
+
+setMode('biomech');
+</script>
+</body>
+</html>
