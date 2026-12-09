@@ -1,6 +1,28 @@
 # Strength Balance Calculator
-1. Check biomechanical balance of the arm (biceps, side pressure, wrist, fingers).
-2. Check if the arm is strong enough for the athlete's weight category (for competitive athletes). The same biomechanical balance logic applies, but the target numbers are based on the weight category.
+1. Check biomechanical balance of each arm separately (Left and Right: biceps, side pressure, wrist, fingers).
+2. Check if the arm is strong enough for the athlete's weight category and gender (Men and Women, using SKVL senior women's weight classes for competitive athletes).
+3. Save dated check-ins locally on your device, export/restore timestamped `.json` backups (Merge or Replace), and inspect progress dynamics or any Left/Right/date pair via pure-SVG charts.
+
+## Features
+- **4-Tab Mobile-First UI (Zero External Libraries):** `Measure`, `Compare`, `History`, and `About` built with vanilla HTML, CSS, and pure inline SVG.
+- **Left & Right Arm Sessions:** Switch between Right Arm and Left Arm within a dated check-in (save either or both arms), with equal-width `Save` / `Clear` buttons that activate once data is entered.
+- **Men & Women Competitive Standards:** Choose **Biomechanical Balance** (internal proportionality independent of body weight) or **Competitive Standards** with **Men** (`<80`, `<90`, `<100`, `100+ kg`) and **Women** (`<57`, `<63`, `<70`, `<78`, `78+ kg`, SKVL/IFA classes with provisional kg benchmarks).
+- **Compare View (100% Mobile-Width Charts):**
+  - **Compare Any Two** (default): Dropdown preset selector (`Right: Latest vs Prev`, `Left: Latest vs Prev`, `Latest L vs R`, `Custom`) + `Swap A ↔ B` and paired horizontal delta bars.
+  - **Dynamics Over Time:** Dropdown controls for `Arm`, `Movement` (`Biceps`, `Side Pressure`, `Wrist`, `Fingers`), `Target Line` (`None`, `Balanced`, `Competitive`), and `Date Range` (`Last 6`, `Last 12`, `All`, `Custom` From/To). Renders a smooth curved area chart with `kg` Y-axis, left-aligned dashed target lines, and `DD.MM.YYYY` dates.
+- **History & JSON Backup:** Dedicated History tab (`DD.MM.YYYY` dates) backed by browser `localStorage` (`sbc_state_v1`), with timestamped `.json` Export and Import (Merge or Replace). Ready-to-import sample files are in `examples/` (`man-competitive.json`, `man-biomech.json`, `woman-competitive.json`, `woman-biomech.json`).
+- **About Tab:** Explains mode purposes, calculation formulas, Men/Women reference tables, and movement setup notes.
+
+## Project Structure & Local Testing
+- `index.html`, `styles.css`, `app.js` — Static zero-build application
+- `examples/` — Sample JSON backup files for Men/Women and Competitive/Biomechanical modes
+- `tests/app.test.js` — Node built-in unit tests (`node --test tests/app.test.js`)
+
+To test locally on your PC or a connected mobile device:
+```powershell
+py -m http.server 8080 --bind 0.0.0.0
+```
+For USB-connected Android (`adb reverse tcp:8080 tcp:8080`), open `http://localhost:8080` on the phone; over Wi-Fi, open `http://<YOUR_PC_IPV4>:8080`.
 
 ## Base calculation logic
 1. Take the average of biceps and side pressure as a base number.
@@ -40,13 +62,22 @@ Real fingers strength is 45 kg, which is 8.9 kg weaker than ideal fingers streng
 Additionally to the base calculation logic, we need to take the weight category into account.
 Weight category is determined by the athlete's weight.
 
-#### Biceps and side pressure table for weight categories
-| Weight category | Biceps = Side pressure (min - max) kg |Wrist (min - max) kg |Fingers (min - max) kg |
+#### Men — Weight Category Targets
+| Weight category | Biceps = Side pressure (min - max) kg | Wrist (min - max) kg | Fingers (min - max) kg |
 | --- | --- | --- | --- |
-| Under 80 kg | 45 - 50 | 63 - 70 | 69,3 - 77 |
-| Under 90 kg | 50 - 55 | 70 - 77 | 77 - 84,7 |
-| Under 100 kg | 55 - 60 | 77 - 84 | 84,7 - 92,4 |
-| >=100 kg | >60 | >84 | >92,4 |
+| Under 80 kg | 45 - 50 | 63 - 70 | 69.3 - 77 |
+| Under 90 kg | 50 - 55 | 70 - 77 | 77 - 84.7 |
+| Under 100 kg | 55 - 60 | 77 - 84 | 84.7 - 92.4 |
+| >=100 kg | >60 | >84 | >92.4 |
+
+#### Women — SKVL / IFA Weight Categories (Provisional Benchmarks)
+| Weight category | Biceps = Side pressure (min - max) kg | Wrist (min - max) kg | Fingers (min - max) kg |
+| --- | --- | --- | --- |
+| Under 57 kg | 22 - 26 | 30.8 - 36.4 | 33.9 - 40.0 |
+| Under 63 kg | 26 - 30 | 36.4 - 42.0 | 40.0 - 46.2 |
+| Under 70 kg | 30 - 35 | 42.0 - 49.0 | 46.2 - 53.9 |
+| Under 78 kg | 35 - 40 | 49.0 - 56.0 | 53.9 - 61.6 |
+| >=78 kg | >40 | >56.0 | >61.6 |
 
 #### Biceps and side pressure balance calculation
 Logic is the same, but for target numbers we need to take the weight category into account.
