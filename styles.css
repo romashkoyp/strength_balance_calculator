@@ -327,6 +327,51 @@ a:focus-visible,
   font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+.field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.field-label-row label {
+  margin-bottom: 0;
+}
+
+.guide-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.guide-trigger::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+.guide-trigger:hover,
+.guide-trigger:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
 .field-row {
   display: flex;
   align-items: center;
@@ -880,22 +925,21 @@ tbody tr:last-child td {
   }
 }
 
-.about-details summary {
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 0.96rem;
-  padding: 0.35rem 0;
-  list-style-position: outside;
-}
-
 .measure-guide-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.75rem;
-  margin-top: 0.85rem;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 560px) {
+  .measure-guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .measure-guide-item {
+  display: flex;
+  flex-direction: column;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -910,16 +954,31 @@ tbody tr:last-child td {
 .measure-guide-item p {
   font-size: 0.84rem;
   color: var(--text-muted);
+  margin-bottom: 0.65rem;
 }
 
 .measure-guide-figure {
-  margin-top: 0.55rem;
+  margin-top: auto;
   padding: 0.5rem 0.65rem;
   border-radius: 8px;
   border: 1px dashed var(--border-strong);
   font-size: 0.76rem;
   color: var(--text-soft);
   font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.measure-guide-figure.has-image {
+  padding: 0;
+  border-style: solid;
+  border-color: var(--border);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.measure-guide-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 /* Native Dialog */
@@ -965,6 +1024,28 @@ dialog p {
   gap: 0.55rem;
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+
+.guide-dialog {
+  max-width: min(520px, calc(100vw - 2rem));
+}
+
+.guide-dialog-figure {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
+
+.guide-dialog-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guide-dialog p {
+  margin-bottom: 1rem;
 }
 
 /* Toast Notification */

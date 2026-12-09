@@ -1017,6 +1017,10 @@
     const importDialogSummary = document.getElementById('importDialogSummary');
     const deleteDialog = document.getElementById('deleteDialog');
     const deleteDialogSummary = document.getElementById('deleteDialogSummary');
+    const guideDialog = document.getElementById('guideDialog');
+    const guideDialogTitle = document.getElementById('guideDialogTitle');
+    const guideDialogImg = document.getElementById('guideDialogImg');
+    const guideDialogDesc = document.getElementById('guideDialogDesc');
     const toastEl = document.getElementById('toast');
 
     function showToast(msg) {
@@ -1743,6 +1747,30 @@
       }
       pendingDeleteId = null;
     });
+
+    if (guideDialog) {
+      document.querySelectorAll('.guide-trigger[data-guide]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.guide;
+          const slot = document.querySelector(`#panel-about [data-guide-slot="${key}"]`);
+          if (!slot) return;
+          const titleEl = slot.querySelector('h3');
+          const descEl = slot.querySelector('p');
+          const imgEl = slot.querySelector('img');
+          guideDialogTitle.textContent = titleEl ? titleEl.textContent : '';
+          guideDialogDesc.textContent = descEl ? descEl.textContent : '';
+          if (imgEl) {
+            guideDialogImg.src = imgEl.getAttribute('src') || '';
+            guideDialogImg.alt = imgEl.getAttribute('alt') || '';
+          }
+          guideDialog.showModal();
+        });
+      });
+
+      guideDialog.addEventListener('close', () => {
+        guideDialog.returnValue = '';
+      });
+    }
 
     // Progressive light-dismiss fallback when closedby="any" is unsupported
     if (!('closedBy' in HTMLDialogElement.prototype)) {

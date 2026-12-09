@@ -81,7 +81,10 @@
 
             <div class="input-grid">
               <div class="field">
-                <label for="biceps">Biceps</label>
+                <div class="field-label-row">
+                  <label for="biceps">Biceps</label>
+                  <button type="button" class="guide-trigger" data-guide="biceps" aria-label="How to measure Biceps" title="How to measure Biceps">?</button>
+                </div>
                 <div class="field-row">
                   <input type="number" id="biceps" name="biceps" inputmode="decimal" step="0.5" min="0" max="250"
                     enterkeyhint="next">
@@ -89,7 +92,10 @@
                 </div>
               </div>
               <div class="field">
-                <label for="sidePressure">Side Pressure</label>
+                <div class="field-label-row">
+                  <label for="sidePressure">Side Pressure</label>
+                  <button type="button" class="guide-trigger" data-guide="side-pressure" aria-label="How to measure Side Pressure" title="How to measure Side Pressure">?</button>
+                </div>
                 <div class="field-row">
                   <input type="number" id="sidePressure" name="sidePressure" inputmode="decimal" step="0.5" min="0"
                     max="250" enterkeyhint="next">
@@ -97,7 +103,10 @@
                 </div>
               </div>
               <div class="field">
-                <label for="wrist">Wrist</label>
+                <div class="field-label-row">
+                  <label for="wrist">Wrist</label>
+                  <button type="button" class="guide-trigger" data-guide="wrist" aria-label="How to measure Wrist" title="How to measure Wrist">?</button>
+                </div>
                 <div class="field-row">
                   <input type="number" id="wrist" name="wrist" inputmode="decimal" step="0.5" min="0" max="250"
                     enterkeyhint="next">
@@ -105,7 +114,10 @@
                 </div>
               </div>
               <div class="field">
-                <label for="fingers">Fingers</label>
+                <div class="field-label-row">
+                  <label for="fingers">Fingers</label>
+                  <button type="button" class="guide-trigger" data-guide="fingers" aria-label="How to measure Fingers" title="How to measure Fingers">?</button>
+                </div>
                 <div class="field-row">
                   <input type="number" id="fingers" name="fingers" inputmode="decimal" step="0.5" min="0" max="250"
                     enterkeyhint="done">
@@ -382,35 +394,37 @@
         </div>
 
         <div class="card">
-          <details class="about-details">
-            <summary>How to Measure Each Movement &amp; Setup</summary>
-            <div class="measure-guide-grid">
-              <div class="measure-guide-item" data-guide-slot="biceps">
-                <h3>1. Biceps (Angle)</h3>
-                <p>Pull upward/back from the bottom bracket (10 cm) at your match elbow angle without leaning your body
-                  weight backward.</p>
-                <div class="measure-guide-figure">Illustration slot — Biceps angle setup</div>
-              </div>
-              <div class="measure-guide-item" data-guide-slot="side-pressure">
-                <h3>2. Side Pressure</h3>
-                <p>Pull laterally across the table line from the high-middle bracket (146 cm) with elbow anchored on the
-                  pad.</p>
-                <div class="measure-guide-figure">Illustration slot — Side pressure setup</div>
-              </div>
-              <div class="measure-guide-item" data-guide-slot="wrist">
-                <h3>3. Wrist (Cupping)</h3>
-                <p>Cup a thick (~6 cm) handle from the middle bracket (106 cm), flexing the wrist cleanly while keeping
-                  the elbow fixed.</p>
-                <div class="measure-guide-figure">Illustration slot — Wrist cupping setup</div>
-              </div>
-              <div class="measure-guide-item" data-guide-slot="fingers">
-                <h3>4. Fingers</h3>
-                <p>Hold/curl a thick (~6 cm) handle with fingertips and upper phalanges from the middle or high-middle
-                  bracket.</p>
-                <div class="measure-guide-figure">Illustration slot — Fingers containment setup</div>
+          <div class="card-label">How to Measure Each Movement &amp; Setup</div>
+          <div class="measure-guide-grid">
+            <div class="measure-guide-item" data-guide-slot="biceps">
+              <h3>Biceps</h3>
+              <p>Pull upward/back from the bottom bracket at your match elbow angle without leaning your body weight backward.</p>
+              <div class="measure-guide-figure has-image">
+                <img src="images/guide-biceps.png" alt="Biceps angle pull setup on an armwrestling table using a strap from a low pulley" loading="lazy" decoding="async">
               </div>
             </div>
-          </details>
+            <div class="measure-guide-item" data-guide-slot="side-pressure">
+              <h3>Side Pressure</h3>
+              <p>Pull laterally across the table line from the high-middle bracket with elbow anchored on the pad.</p>
+              <div class="measure-guide-figure has-image">
+                <img src="images/guide-side-pressure.png" alt="Side pressure lateral pull setup on an armwrestling table with elbow anchored on the pad" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <div class="measure-guide-item" data-guide-slot="wrist">
+              <h3>Wrist</h3>
+              <p>Cup a thick handle from the middle bracket, flexing the wrist cleanly while keeping the elbow fixed.</p>
+              <div class="measure-guide-figure has-image">
+                <img src="images/guide-wrist.jpg" alt="Wrist cupping setup on an armwrestling table using a thick handle from a middle pulley" loading="lazy" decoding="async">
+              </div>
+            </div>
+            <div class="measure-guide-item" data-guide-slot="fingers">
+              <h3>Fingers</h3>
+              <p>Hold/curl a thick handle with fingertips and upper phalanges from the middle or high-middle bracket.</p>
+              <div class="measure-guide-figure has-image">
+                <img src="images/guide-fingers.png" alt="Fingers containment setup with extended arm holding a thick handle from a pulley" loading="lazy" decoding="async">
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -451,6 +465,18 @@
     <form method="dialog" class="dialog-actions">
       <button type="submit" value="cancel" class="btn btn-secondary btn-sm" autofocus>Cancel</button>
       <button type="submit" value="delete" class="btn btn-danger btn-sm">Delete</button>
+    </form>
+  </dialog>
+
+  <!-- Movement Setup Guide Dialog -->
+  <dialog id="guideDialog" class="guide-dialog" closedby="any" aria-labelledby="guideDialogTitle">
+    <h1 id="guideDialogTitle"></h1>
+    <div class="guide-dialog-figure">
+      <img id="guideDialogImg" src="" alt="" decoding="async">
+    </div>
+    <p id="guideDialogDesc"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="close" class="btn btn-primary btn-sm" autofocus>Close</button>
     </form>
   </dialog>
 
