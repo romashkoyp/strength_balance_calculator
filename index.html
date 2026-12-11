@@ -5,26 +5,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Strength Balance Calculator</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
 </head>
 
 <body>
   <div class="container">
     <header class="app-header">
-      <div class="badge">Strength Analysis Tool</div>
+      <div class="header-top-row">
+        <div class="badge" data-i18n="header.badge">Strength Analysis Tool</div>
+        <div class="lang-switcher" role="group" data-i18n-aria-label="header.langLabel" aria-label="Language">
+          <button type="button" id="langEn" class="lang-btn active" data-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" id="langFi" class="lang-btn" data-lang="fi" lang="fi" aria-pressed="false">FI</button>
+        </div>
+      </div>
       <h1>Armwrestling<br><span>Balance Calculator</span></h1>
-      <p class="subtitle">Track Left &amp; Right arm strength, balance ratios, and progress over time</p>
+      <p class="subtitle" data-i18n="header.subtitle">Track Left &amp; Right arm strength, balance ratios, and progress over time</p>
     </header>
 
-    <div class="tablist" role="tablist" aria-label="Calculator sections">
-      <button type="button" role="tab" id="tab-measure" aria-selected="true">Measure</button>
-      <button type="button" role="tab" id="tab-compare" aria-selected="false">Compare</button>
-      <button type="button" role="tab" id="tab-history" aria-selected="false">History</button>
-      <button type="button" role="tab" id="tab-about" aria-selected="false">About</button>
+    <div class="tablist" role="tablist" data-i18n-aria-label="tabs.ariaLabel" aria-label="Calculator sections">
+      <button type="button" role="tab" id="tab-measure" data-route="measure" aria-selected="true" data-i18n="tabs.measure">Measure</button>
+      <button type="button" role="tab" id="tab-compare" data-route="compare" aria-selected="false" data-i18n="tabs.compare">Compare</button>
+      <button type="button" role="tab" id="tab-history" data-route="history" aria-selected="false" data-i18n="tabs.history">History</button>
+      <button type="button" role="tab" id="tab-about" data-route="about" aria-selected="false" data-i18n="tabs.about">About</button>
     </div>
 
     <main>
@@ -32,33 +40,33 @@
       <section id="panel-measure" role="tabpanel" aria-labelledby="tab-measure" tabindex="0">
         <div id="editingBanner" class="editing-banner hidden">
           <span id="editingBannerText">Editing saved session</span>
-          <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm">Cancel edit</button>
+          <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm" data-i18n="measure.cancelEdit">Cancel edit</button>
         </div>
 
         <div class="card">
-          <div class="card-label">Athlete Measurements</div>
+          <div class="card-label" data-i18n="measure.cardLabel">Athlete Measurements</div>
 
           <form id="measureForm" novalidate>
             <div class="control-stack">
-              <div class="mode-buttons" role="group" aria-label="Evaluation mode">
-                <button type="button" id="modeBiomech" class="mode-btn active" aria-pressed="true">Biomechanical<br>Balance</button>
-                <button type="button" id="modeCompetitive" class="mode-btn" aria-pressed="false">Competitive<br>Standards</button>
+              <div class="mode-buttons" role="group" data-i18n-aria-label="measure.evalModeLabel" aria-label="Evaluation mode">
+                <button type="button" id="modeBiomech" class="mode-btn active" aria-pressed="true" data-i18n-html="measure.modeBiomechHtml">Biomechanical<br>Balance</button>
+                <button type="button" id="modeCompetitive" class="mode-btn" aria-pressed="false" data-i18n-html="measure.modeCompetitiveHtml">Competitive<br>Standards</button>
               </div>
 
-              <div id="genderRow" class="mode-buttons hidden" role="group" aria-label="Competitive gender category">
-                <button type="button" id="genderMen" class="mode-btn active" aria-pressed="true">Men</button>
-                <button type="button" id="genderWomen" class="mode-btn" aria-pressed="false">Women</button>
+              <div id="genderRow" class="mode-buttons hidden" role="group" data-i18n-aria-label="measure.genderGroupLabel" aria-label="Competitive gender category">
+                <button type="button" id="genderMen" class="mode-btn active" aria-pressed="true" data-i18n="measure.genderMen">Men</button>
+                <button type="button" id="genderWomen" class="mode-btn" aria-pressed="false" data-i18n="measure.genderWomen">Women</button>
               </div>
             </div>
 
             <div class="meta-grid">
               <div class="field">
-                <label for="sessionDate">Date</label>
+                <label for="sessionDate" data-i18n="measure.dateLabel">Date</label>
                 <input type="date" id="sessionDate" name="sessionDate">
               </div>
 
               <div class="field" id="weightField">
-                <label for="weight" id="weightLabel">Body Weight</label>
+                <label for="weight" id="weightLabel" data-i18n="measure.weightLabel">Body Weight</label>
                 <div class="field-row">
                   <input type="number" id="weight" name="weight" inputmode="decimal" step="0.5" min="0" max="250"
                     enterkeyhint="next">
@@ -67,23 +75,23 @@
               </div>
             </div>
 
-            <div class="arm-switcher" role="group" aria-label="Measured arm">
+            <div class="arm-switcher" role="group" data-i18n-aria-label="measure.armGroupLabel" aria-label="Measured arm">
               <button type="button" id="armRightBtn" class="mode-btn arm-btn active" aria-pressed="true">
-                <span>Right Arm</span>
+                <span data-i18n="measure.rightArm">Right Arm</span>
                 <span class="filled-dot" id="dotRight" aria-hidden="true"></span>
               </button>
               <button type="button" id="armLeftBtn" class="mode-btn arm-btn" aria-pressed="false">
-                <span>Left Arm</span>
+                <span data-i18n="measure.leftArm">Left Arm</span>
                 <span class="filled-dot" id="dotLeft" aria-hidden="true"></span>
               </button>
             </div>
-            <p class="helper-hint" id="armHint">Fill Right, Left, or both arms. Switch arms anytime before saving.</p>
+            <p class="helper-hint" id="armHint" data-i18n="measure.armHint">Fill Right, Left, or both arms. Switch arms anytime before saving.</p>
 
             <div class="input-grid">
               <div class="field">
                 <div class="field-label-row">
-                  <label for="biceps">Biceps</label>
-                  <button type="button" class="guide-trigger" data-guide="biceps" aria-label="How to measure Biceps" title="How to measure Biceps">?</button>
+                  <label for="biceps" data-i18n="lifts.biceps">Biceps</label>
+                  <button type="button" class="guide-trigger" data-guide="biceps" data-i18n-aria-label="measure.bicepsGuideLabel" data-i18n-title="measure.bicepsGuideLabel" aria-label="How to measure Biceps" title="How to measure Biceps">?</button>
                 </div>
                 <div class="field-row">
                   <input type="number" id="biceps" name="biceps" inputmode="decimal" step="0.5" min="0" max="250"
@@ -93,8 +101,8 @@
               </div>
               <div class="field">
                 <div class="field-label-row">
-                  <label for="sidePressure">Side Pressure</label>
-                  <button type="button" class="guide-trigger" data-guide="side-pressure" aria-label="How to measure Side Pressure" title="How to measure Side Pressure">?</button>
+                  <label for="sidePressure" data-i18n="lifts.sidePressure">Side Pressure</label>
+                  <button type="button" class="guide-trigger" data-guide="side-pressure" data-i18n-aria-label="measure.sidePressureGuideLabel" data-i18n-title="measure.sidePressureGuideLabel" aria-label="How to measure Side Pressure" title="How to measure Side Pressure">?</button>
                 </div>
                 <div class="field-row">
                   <input type="number" id="sidePressure" name="sidePressure" inputmode="decimal" step="0.5" min="0"
@@ -104,8 +112,8 @@
               </div>
               <div class="field">
                 <div class="field-label-row">
-                  <label for="wrist">Wrist</label>
-                  <button type="button" class="guide-trigger" data-guide="wrist" aria-label="How to measure Wrist" title="How to measure Wrist">?</button>
+                  <label for="wrist" data-i18n="lifts.wrist">Wrist</label>
+                  <button type="button" class="guide-trigger" data-guide="wrist" data-i18n-aria-label="measure.wristGuideLabel" data-i18n-title="measure.wristGuideLabel" aria-label="How to measure Wrist" title="How to measure Wrist">?</button>
                 </div>
                 <div class="field-row">
                   <input type="number" id="wrist" name="wrist" inputmode="decimal" step="0.5" min="0" max="250"
@@ -115,8 +123,8 @@
               </div>
               <div class="field">
                 <div class="field-label-row">
-                  <label for="fingers">Fingers</label>
-                  <button type="button" class="guide-trigger" data-guide="fingers" aria-label="How to measure Fingers" title="How to measure Fingers">?</button>
+                  <label for="fingers" data-i18n="lifts.fingers">Fingers</label>
+                  <button type="button" class="guide-trigger" data-guide="fingers" data-i18n-aria-label="measure.fingersGuideLabel" data-i18n-title="measure.fingersGuideLabel" aria-label="How to measure Fingers" title="How to measure Fingers">?</button>
                 </div>
                 <div class="field-row">
                   <input type="number" id="fingers" name="fingers" inputmode="decimal" step="0.5" min="0" max="250"
@@ -129,8 +137,8 @@
             <div id="inputError" class="error-box hidden" role="alert" aria-live="polite"></div>
 
             <div class="actions-row">
-              <button type="submit" id="saveSessionBtn" class="btn btn-primary" disabled>Save</button>
-              <button type="button" id="clearDraftBtn" class="btn btn-secondary" disabled>Clear</button>
+              <button type="submit" id="saveSessionBtn" class="btn btn-primary" disabled data-i18n="measure.save">Save</button>
+              <button type="button" id="clearDraftBtn" class="btn btn-secondary" disabled data-i18n="measure.clear">Clear</button>
             </div>
           </form>
         </div>
@@ -148,12 +156,10 @@
       <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
         <div class="card">
           <div class="card-header-row">
-            <div class="card-label">Visual Comparison</div>
-            <div class="pill-row" role="group" aria-label="Comparison view">
-              <button type="button" id="subviewPair" class="pill-btn active" aria-pressed="true">Compare Any
-                Two</button>
-              <button type="button" id="subviewDynamics" class="pill-btn" aria-pressed="false">Dynamics Over
-                Time</button>
+            <div class="card-label" data-i18n="compare.cardLabel">Visual Comparison</div>
+            <div class="pill-row" role="group" data-i18n-aria-label="compare.viewGroupLabel" aria-label="Comparison view">
+              <button type="button" id="subviewPair" class="pill-btn active" aria-pressed="true" data-i18n="compare.subviewPair">Compare Any Two</button>
+              <button type="button" id="subviewDynamics" class="pill-btn" aria-pressed="false" data-i18n="compare.subviewDynamics">Dynamics Over Time</button>
             </div>
           </div>
 
@@ -161,24 +167,24 @@
           <div id="pairView">
             <div class="pair-preset-row">
               <div class="field">
-                <label for="pairPresetSelect">Comparison Preset</label>
+                <label for="pairPresetSelect" data-i18n="compare.presetLabel">Comparison Preset</label>
                 <select id="pairPresetSelect">
-                  <option value="rightPrev">Right: Latest vs Prev</option>
-                  <option value="leftPrev">Left: Latest vs Prev</option>
-                  <option value="lr">Latest L vs R</option>
-                  <option value="custom">Custom</option>
+                  <option value="rightPrev" data-i18n="compare.presetRightPrev">Right: Latest vs Prev</option>
+                  <option value="leftPrev" data-i18n="compare.presetLeftPrev">Left: Latest vs Prev</option>
+                  <option value="lr" data-i18n="compare.presetLR">Latest L vs R</option>
+                  <option value="custom" data-i18n="compare.presetCustom">Custom</option>
                 </select>
               </div>
-              <button type="button" id="swapPairBtn" class="btn btn-secondary">Swap A ↔ B</button>
+              <button type="button" id="swapPairBtn" class="btn btn-secondary" data-i18n="compare.swapBtn">Swap A ↔ B</button>
             </div>
 
             <div class="compare-controls">
               <div class="field">
-                <label for="selectSnapA">Baseline (A)</label>
+                <label for="selectSnapA" data-i18n="compare.baselineLabel">Baseline (A)</label>
                 <select id="selectSnapA"></select>
               </div>
               <div class="field">
-                <label for="selectSnapB">Comparison (B)</label>
+                <label for="selectSnapB" data-i18n="compare.comparisonLabel">Comparison (B)</label>
                 <select id="selectSnapB"></select>
               </div>
             </div>
@@ -190,50 +196,50 @@
           <div id="dynamicsView" class="hidden">
             <div class="dynamics-controls">
               <div class="field">
-                <label for="dynArmSelect">Arm</label>
+                <label for="dynArmSelect" data-i18n="compare.armLabel">Arm</label>
                 <select id="dynArmSelect">
-                  <option value="right">Right Arm</option>
-                  <option value="left">Left Arm</option>
+                  <option value="right" data-i18n="measure.rightArm">Right Arm</option>
+                  <option value="left" data-i18n="measure.leftArm">Left Arm</option>
                 </select>
               </div>
 
               <div class="field">
-                <label for="dynMetricSelect">Movement</label>
+                <label for="dynMetricSelect" data-i18n="compare.movementLabel">Movement</label>
                 <select id="dynMetricSelect">
-                  <option value="biceps">Biceps</option>
-                  <option value="sidePressure">Side Pressure</option>
-                  <option value="wrist">Wrist</option>
-                  <option value="fingers">Fingers</option>
+                  <option value="biceps" data-i18n="lifts.biceps">Biceps</option>
+                  <option value="sidePressure" data-i18n="lifts.sidePressure">Side Pressure</option>
+                  <option value="wrist" data-i18n="lifts.wrist">Wrist</option>
+                  <option value="fingers" data-i18n="lifts.fingers">Fingers</option>
                 </select>
               </div>
 
               <div class="field">
-                <label for="dynTargetSelect">Target Line</label>
+                <label for="dynTargetSelect" data-i18n="compare.targetLineLabel">Target Line</label>
                 <select id="dynTargetSelect">
-                  <option value="off">None</option>
-                  <option value="balanced">Balanced</option>
-                  <option value="competitive">Competitive</option>
+                  <option value="off" data-i18n="compare.targetOff">None</option>
+                  <option value="balanced" data-i18n="compare.targetBalanced">Balanced</option>
+                  <option value="competitive" data-i18n="compare.targetCompetitive">Competitive</option>
                 </select>
               </div>
 
               <div class="field">
-                <label for="dynRangeSelect">Date Range</label>
+                <label for="dynRangeSelect" data-i18n="compare.dateRangeLabel">Date Range</label>
                 <select id="dynRangeSelect">
-                  <option value="6">Last 6</option>
-                  <option value="12">Last 12</option>
-                  <option value="all">All</option>
-                  <option value="custom">Custom</option>
+                  <option value="6" data-i18n="compare.range6">Last 6</option>
+                  <option value="12" data-i18n="compare.range12">Last 12</option>
+                  <option value="all" data-i18n="compare.rangeAll">All</option>
+                  <option value="custom" data-i18n="compare.rangeCustom">Custom</option>
                 </select>
               </div>
             </div>
 
             <div id="customRangeRow" class="custom-range-row hidden">
               <div class="field">
-                <label for="dynDateFrom">From</label>
+                <label for="dynDateFrom" data-i18n="compare.fromLabel">From</label>
                 <input type="date" id="dynDateFrom">
               </div>
               <div class="field">
-                <label for="dynDateTo">To</label>
+                <label for="dynDateTo" data-i18n="compare.toLabel">To</label>
                 <input type="date" id="dynDateTo">
               </div>
             </div>
@@ -248,18 +254,18 @@
       <section id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
         <div class="card">
           <div class="card-header-row">
-            <div class="card-label">Saved Measurements &amp; Backup <span id="historyCount" class="mono-badge">0</span>
+            <div class="card-label"><span data-i18n="history.cardLabel">Saved Measurements &amp; Backup</span> <span id="historyCount" class="mono-badge">0</span>
             </div>
             <div class="pill-row">
-              <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
+              <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm" data-i18n="history.exportBtn">Export JSON</button>
               <label for="importJsonInput" class="btn btn-secondary btn-sm">
-                Import JSON
+                <span data-i18n="history.importBtn">Import JSON</span>
                 <input type="file" id="importJsonInput" class="visually-hidden" accept=".json,application/json">
               </label>
             </div>
           </div>
 
-          <p class="muted-text">Measurements are saved on this device in your browser. Export a JSON backup file anytime
+          <p class="muted-text" data-i18n="history.description">Measurements are saved on this device in your browser. Export a JSON backup file anytime
             to keep a copy or restore on another phone or computer.</p>
           <div id="historyList" class="history-list"></div>
         </div>
@@ -268,70 +274,70 @@
       <!-- ===== PANEL 4: ABOUT ===== -->
       <section id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
         <div class="card">
-          <div class="card-label">Modes &amp; Their Purpose</div>
+          <div class="card-label" data-i18n="about.modes.label">Modes &amp; Their Purpose</div>
           <div class="about-block">
-            <h2 class="section-title">Biomechanical Balance (Non-Competitive)</h2>
-            <p class="muted-text">Evaluates how well the four key movements of one arm match each other proportionally,
+            <h2 class="section-title" data-i18n="about.modes.biomechTitle">Biomechanical Balance (Non-Competitive)</h2>
+            <p class="muted-text" data-i18n="about.modes.biomechDesc">Evaluates how well the four key movements of one arm match each other proportionally,
               regardless of body weight or competition division. Use this mode to spot weak links (for example, side
               pressure or wrist lagging behind biceps), guide balanced training, and reduce overload injury risk.</p>
           </div>
           <div class="about-block">
-            <h2 class="section-title">Competitive Standards (Men &amp; Women)</h2>
-            <p class="muted-text">Compares your measured arm values against target ranges for your gender and body
+            <h2 class="section-title" data-i18n="about.modes.compTitle">Competitive Standards (Men &amp; Women)</h2>
+            <p class="muted-text" data-i18n="about.modes.compDesc">Compares your measured arm values against target ranges for your gender and body
               weight class while applying the same internal balance ratios. Use this mode when preparing for tournaments
               or checking how close each movement is to competitive benchmarks in your division.</p>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-label">How Balance Is Calculated</div>
-          <p class="muted-text" style="margin-bottom: 0.75rem;">Both modes use the same anatomical proportionality chain
+          <div class="card-label" data-i18n="about.formula.label">How Balance Is Calculated</div>
+          <p class="muted-text" style="margin-bottom: 0.75rem;" data-i18n="about.formula.intro">Both modes use the same anatomical proportionality chain
             for each arm individually (Left and Right are assessed separately):</p>
           <div class="formula-list">
-            <div>1. Upper-arm parity: Biceps and Side Pressure should stay close; the stronger one sets the upper-arm
+            <div data-i18n="about.formula.step1">1. Upper-arm parity: Biceps and Side Pressure should stay close; the stronger one sets the upper-arm
               target.</div>
-            <div>2. Base = (Biceps + Side Pressure) / 2</div>
-            <div>3. Target Wrist = Base × 1.4 (+40% stronger than Base)</div>
-            <div>4. Target Fingers = Target Wrist × 1.1 (+10% stronger than Wrist)</div>
-            <div>5. Biomechanical balanced zone: within ±1.0 kg of the target.</div>
+            <div data-i18n="about.formula.step2">2. Base = (Biceps + Side Pressure) / 2</div>
+            <div data-i18n="about.formula.step3">3. Target Wrist = Base × 1.4 (+40% stronger than Base)</div>
+            <div data-i18n="about.formula.step4">4. Target Fingers = Target Wrist × 1.1 (+10% stronger than Wrist)</div>
+            <div data-i18n="about.formula.step5">5. Biomechanical balanced zone: within ±1.0 kg of the target.</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-label">Competitive Standards Reference</div>
+          <div class="card-label" data-i18n="about.standards.label">Competitive Standards Reference</div>
 
           <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="men-table-cap">
             <table>
-              <caption id="men-table-cap">Men — Weight Class Targets</caption>
+              <caption id="men-table-cap" data-i18n="about.standards.menCaption">Men — Weight Class Targets</caption>
               <thead>
                 <tr>
-                  <th scope="col">Weight Class</th>
-                  <th scope="col">Biceps / Side</th>
-                  <th scope="col">Wrist (+40%)</th>
-                  <th scope="col">Fingers (+10%)</th>
+                  <th scope="col" data-i18n="about.standards.colWeightClass">Weight Class</th>
+                  <th scope="col" data-i18n="about.standards.colBicepsSide">Biceps / Side</th>
+                  <th scope="col" data-i18n="about.standards.colWrist">Wrist (+40%)</th>
+                  <th scope="col" data-i18n="about.standards.colFingers">Fingers (+10%)</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Under 80 kg</th>
+                  <th scope="row" data-i18n="categories.under80">Under 80 kg</th>
                   <td>45–50 kg</td>
                   <td>63–70 kg</td>
                   <td>69.3–77 kg</td>
                 </tr>
                 <tr>
-                  <th scope="row">Under 90 kg</th>
+                  <th scope="row" data-i18n="categories.under90">Under 90 kg</th>
                   <td>50–55 kg</td>
                   <td>70–77 kg</td>
                   <td>77–84.7 kg</td>
                 </tr>
                 <tr>
-                  <th scope="row">Under 100 kg</th>
+                  <th scope="row" data-i18n="categories.under100">Under 100 kg</th>
                   <td>55–60 kg</td>
                   <td>77–84 kg</td>
                   <td>84.7–92.4 kg</td>
                 </tr>
                 <tr>
-                  <th scope="row">100+ kg</th>
+                  <th scope="row" data-i18n="categories.over100">100+ kg</th>
                   <td>&gt;60 kg</td>
                   <td>&gt;84 kg</td>
                   <td>&gt;92.4 kg</td>
@@ -341,48 +347,48 @@
           </div>
 
           <div class="about-block">
-            <p class="muted-text"><strong>Women — SKVL / IFA Weight Classes (Provisional Benchmarks):</strong>
+            <p class="muted-text" data-i18n-html="about.standards.womenNoteHtml"><strong>Women — SKVL / IFA Weight Classes (Provisional Benchmarks):</strong>
               Standardized Finnish women's pull numbers are not officially published. The table below uses Finland's 5
               senior women's SKVL/IFA weight classes with ~65% weight-adjusted Biceps/Side estimates and the same +40%
               Wrist / +10% Fingers ratios as a practical training reference.</p>
             <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="women-table-cap">
               <table>
-                <caption id="women-table-cap">Women — SKVL Weight Classes (Provisional)</caption>
+                <caption id="women-table-cap" data-i18n="about.standards.womenCaption">Women — SKVL Weight Classes (Provisional)</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Weight Class</th>
-                    <th scope="col">Biceps / Side</th>
-                    <th scope="col">Wrist (+40%)</th>
-                    <th scope="col">Fingers (+10%)</th>
+                    <th scope="col" data-i18n="about.standards.colWeightClass">Weight Class</th>
+                    <th scope="col" data-i18n="about.standards.colBicepsSide">Biceps / Side</th>
+                    <th scope="col" data-i18n="about.standards.colWrist">Wrist (+40%)</th>
+                    <th scope="col" data-i18n="about.standards.colFingers">Fingers (+10%)</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Under 57 kg</th>
+                    <th scope="row" data-i18n="categories.under57">Under 57 kg</th>
                     <td>22–26 kg</td>
                     <td>30.8–36.4 kg</td>
                     <td>33.9–40.0 kg</td>
                   </tr>
                   <tr>
-                    <th scope="row">Under 63 kg</th>
+                    <th scope="row" data-i18n="categories.under63">Under 63 kg</th>
                     <td>26–30 kg</td>
                     <td>36.4–42.0 kg</td>
                     <td>40.0–46.2 kg</td>
                   </tr>
                   <tr>
-                    <th scope="row">Under 70 kg</th>
+                    <th scope="row" data-i18n="categories.under70">Under 70 kg</th>
                     <td>30–35 kg</td>
                     <td>42.0–49.0 kg</td>
                     <td>46.2–53.9 kg</td>
                   </tr>
                   <tr>
-                    <th scope="row">Under 78 kg</th>
+                    <th scope="row" data-i18n="categories.under78">Under 78 kg</th>
                     <td>35–40 kg</td>
                     <td>49.0–56.0 kg</td>
                     <td>53.9–61.6 kg</td>
                   </tr>
                   <tr>
-                    <th scope="row">78+ kg</th>
+                    <th scope="row" data-i18n="categories.over78">78+ kg</th>
                     <td>&gt;40 kg</td>
                     <td>&gt;56.0 kg</td>
                     <td>&gt;61.6 kg</td>
@@ -394,77 +400,94 @@
         </div>
 
         <div class="card">
-          <div class="card-label">How to Measure Each Movement &amp; Setup</div>
+          <div class="card-label" data-i18n="about.guide.label">How to Measure Each Movement &amp; Setup</div>
           <div class="measure-guide-grid">
             <div class="measure-guide-item" data-guide-slot="biceps">
-              <h3>Biceps</h3>
-              <p>Pull upward/back from the bottom bracket at your match elbow angle without leaning your body weight backward.</p>
+              <h3 data-i18n="about.guide.bicepsTitle">Biceps</h3>
+              <p data-i18n="about.guide.bicepsDesc">Pull upward/back from the bottom bracket at your match elbow angle without leaning your body weight backward.</p>
               <div class="measure-guide-figure has-image">
-                <img src="images/guide-biceps.png" alt="Biceps angle pull setup on an armwrestling table using a strap from a low pulley" loading="lazy" decoding="async">
+                <img src="images/guide-biceps.png" data-i18n-alt="about.guide.bicepsAlt" alt="Biceps angle pull setup on an armwrestling table using a strap from a low pulley" width="1152" height="864" loading="lazy" decoding="async">
               </div>
             </div>
             <div class="measure-guide-item" data-guide-slot="side-pressure">
-              <h3>Side Pressure</h3>
-              <p>Pull laterally across the table line from the high-middle bracket with elbow anchored on the pad.</p>
+              <h3 data-i18n="about.guide.sidePressureTitle">Side Pressure</h3>
+              <p data-i18n="about.guide.sidePressureDesc">Pull laterally across the table line from the high-middle bracket with elbow anchored on the pad.</p>
               <div class="measure-guide-figure has-image">
-                <img src="images/guide-side-pressure.png" alt="Side pressure lateral pull setup on an armwrestling table with elbow anchored on the pad" loading="lazy" decoding="async">
+                <img src="images/guide-side-pressure.png" data-i18n-alt="about.guide.sidePressureAlt" alt="Side pressure lateral pull setup on an armwrestling table with elbow anchored on the pad" width="1152" height="864" loading="lazy" decoding="async">
               </div>
             </div>
             <div class="measure-guide-item" data-guide-slot="wrist">
-              <h3>Wrist</h3>
-              <p>Cup a thick handle from the middle bracket, flexing the wrist cleanly while keeping the elbow fixed.</p>
+              <h3 data-i18n="about.guide.wristTitle">Wrist</h3>
+              <p data-i18n="about.guide.wristDesc">Cup a thick handle from the middle bracket, flexing the wrist cleanly while keeping the elbow fixed.</p>
               <div class="measure-guide-figure has-image">
-                <img src="images/guide-wrist.jpg" alt="Wrist cupping setup on an armwrestling table using a thick handle from a middle pulley" loading="lazy" decoding="async">
+                <img src="images/guide-wrist.jpg" data-i18n-alt="about.guide.wristAlt" alt="Wrist cupping setup on an armwrestling table using a thick handle from a middle pulley" width="1152" height="864" loading="lazy" decoding="async">
               </div>
             </div>
             <div class="measure-guide-item" data-guide-slot="fingers">
-              <h3>Fingers</h3>
-              <p>Hold/curl a thick handle with fingertips and upper phalanges from the middle or high-middle bracket.</p>
+              <h3 data-i18n="about.guide.fingersTitle">Fingers</h3>
+              <p data-i18n="about.guide.fingersDesc">Hold/curl a thick handle with fingertips and upper phalanges from the middle or high-middle bracket.</p>
               <div class="measure-guide-figure has-image">
-                <img src="images/guide-fingers.png" alt="Fingers containment setup with extended arm holding a thick handle from a pulley" loading="lazy" decoding="async">
+                <img src="images/guide-fingers.png" data-i18n-alt="about.guide.fingersAlt" alt="Fingers containment setup with extended arm holding a thick handle from a pulley" width="1152" height="864" loading="lazy" decoding="async">
               </div>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-label">Sources &amp; Privacy</div>
+          <div class="card-label" data-i18n="about.sources.label">Sources &amp; Privacy</div>
           <ul class="about-list">
-            <li>Methodology references: <a href="https://www.youtube.com/watch?v=m3B7NHjuWEU" target="_blank"
+            <li data-i18n-html="about.sources.item1Html">Methodology references: <a href="https://www.youtube.com/watch?v=m3B7NHjuWEU" target="_blank"
                 rel="noopener noreferrer">Treskunov Arm</a> and <a href="https://www.youtube.com/watch?v=deWFsbYfOaI"
                 target="_blank" rel="noopener noreferrer">Ivan Matyushenko</a>.</li>
-            <li>Women's competition divisions align with Suomen Kädenvääntöliitto (SKVL) / IFA senior weight classes.
+            <li data-i18n="about.sources.item2">Women's competition divisions align with Suomen Kädenvääntöliitto (SKVL) / IFA senior weight classes.
             </li>
-            <li>Privacy: All entries stay locally in your browser storage on this device. Nothing is sent to any server;
+            <li data-i18n="about.sources.item3">Privacy: All entries stay locally in your browser storage on this device. Nothing is sent to any server;
               use Export JSON to back up or transfer your records.</li>
           </ul>
+        </div>
+
+        <div class="card qr-share-card">
+          <div class="card-label" data-i18n="about.qr.label">Share App</div>
+          <div class="qr-share-body">
+            <img
+              class="qr-share-img"
+              src="images/qrcode.png"
+              alt="QR code to open Strength Balance Calculator"
+              data-i18n-alt="about.qr.imgAlt"
+              width="450"
+              height="450"
+              loading="lazy"
+              decoding="async"
+            >
+            <p class="muted-text qr-share-caption" data-i18n="about.qr.caption">Scan this QR code to open the calculator on another phone.</p>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="app-footer">
-      <span id="footerYear"></span> © Developed by <a href="https://romashkoyp.github.io/portfolio/" target="_blank" rel="noopener noreferrer">Yaroslav Romashko</a>
+      <span id="footerYear"></span> © <span data-i18n="footer.developedBy">Developed by</span> <a href="https://romashkoyp.github.io/portfolio/" target="_blank" rel="noopener noreferrer">Yaroslav Romashko</a>
     </footer>
   </div>
 
   <!-- Import Dialog -->
   <dialog id="importDialog" closedby="any" aria-labelledby="importDialogTitle">
-    <h1 id="importDialogTitle">Restore from Backup File</h1>
+    <h1 id="importDialogTitle" data-i18n="dialogs.importTitle">Restore from Backup File</h1>
     <p id="importDialogSummary"></p>
     <form method="dialog" class="dialog-actions">
-      <button type="submit" value="merge" class="btn btn-primary btn-sm" autofocus>Merge (Keep Existing)</button>
-      <button type="submit" value="replace" class="btn btn-danger btn-sm">Replace All</button>
-      <button type="submit" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>
+      <button type="submit" value="merge" class="btn btn-primary btn-sm" autofocus data-i18n="dialogs.importMerge">Merge (Keep Existing)</button>
+      <button type="submit" value="replace" class="btn btn-danger btn-sm" data-i18n="dialogs.importReplace">Replace All</button>
+      <button type="submit" value="cancel" class="btn btn-secondary btn-sm" data-i18n="dialogs.cancel">Cancel</button>
     </form>
   </dialog>
 
   <!-- Delete Confirmation Dialog -->
   <dialog id="deleteDialog" closedby="any" aria-labelledby="deleteDialogTitle">
-    <h1 id="deleteDialogTitle">Delete Saved Session?</h1>
-    <p id="deleteDialogSummary">This removes the measurement session from this device.</p>
+    <h1 id="deleteDialogTitle" data-i18n="dialogs.deleteTitle">Delete Saved Session?</h1>
+    <p id="deleteDialogSummary" data-i18n="dialogs.deleteSummary">This removes the measurement session from this device.</p>
     <form method="dialog" class="dialog-actions">
-      <button type="submit" value="cancel" class="btn btn-secondary btn-sm" autofocus>Cancel</button>
-      <button type="submit" value="delete" class="btn btn-danger btn-sm">Delete</button>
+      <button type="submit" value="cancel" class="btn btn-secondary btn-sm" autofocus data-i18n="dialogs.cancel">Cancel</button>
+      <button type="submit" value="delete" class="btn btn-danger btn-sm" data-i18n="dialogs.deleteBtn">Delete</button>
     </form>
   </dialog>
 
@@ -476,7 +499,7 @@
     </div>
     <p id="guideDialogDesc"></p>
     <form method="dialog" class="dialog-actions">
-      <button type="submit" value="close" class="btn btn-primary btn-sm" autofocus>Close</button>
+      <button type="submit" value="close" class="btn btn-primary btn-sm" autofocus data-i18n="dialogs.close">Close</button>
     </form>
   </dialog>
 

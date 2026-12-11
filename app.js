@@ -6,17 +6,79 @@
   const SCHEMA_VERSION = 1;
   const MAX_KG = 250;
 
+  const i18n = (typeof module !== 'undefined' && module.exports && typeof require === 'function')
+    ? require('./i18n.js')
+    : root.StrengthBalanceI18n;
+
+  function tr(lang, key, params) {
+    if (i18n && typeof i18n.t === 'function') {
+      return i18n.t(lang, key, params);
+    }
+    return key;
+  }
+
+  const ROUTES = {
+    measure: 'tab-measure',
+    compare: 'tab-compare',
+    history: 'tab-history',
+    about: 'tab-about'
+  };
+
+  const TAB_TO_ROUTE = {
+    'tab-measure': 'measure',
+    'tab-compare': 'compare',
+    'tab-history': 'history',
+    'tab-about': 'about'
+  };
+
+  function parseRouteHash(hash) {
+    const cleaned = String(hash || '')
+      .replace(/^#/, '')
+      .trim()
+      .replace(/^\/+|\/+$/g, '')
+      .toLowerCase();
+
+    if (Object.prototype.hasOwnProperty.call(ROUTES, cleaned)) {
+      return {
+        route: cleaned,
+        tabId: ROUTES[cleaned],
+        canonicalHash: `#/${cleaned}`,
+        isValid: true
+      };
+    }
+
+    return {
+      route: 'measure',
+      tabId: ROUTES.measure,
+      canonicalHash: '#/measure',
+      isValid: false
+    };
+  }
+
   const LIFTS = [
-    { key: 'biceps', label: 'Biceps', short: 'Biceps', color: '#15803d' },
-    { key: 'sidePressure', label: 'Side Pressure', short: 'Side', color: '#dc2626' },
-    { key: 'wrist', label: 'Wrist', short: 'Wrist', color: '#d97706' },
-    { key: 'fingers', label: 'Fingers', short: 'Fingers', color: '#2563eb' }
+    { key: 'biceps', label: 'Biceps', short: 'Biceps', labelKey: 'lifts.biceps', shortKey: 'lifts.bicepsShort', color: '#15803d' },
+    { key: 'sidePressure', label: 'Side Pressure', short: 'Side', labelKey: 'lifts.sidePressure', shortKey: 'lifts.sidePressureShort', color: '#dc2626' },
+    { key: 'wrist', label: 'Wrist', short: 'Wrist', labelKey: 'lifts.wrist', shortKey: 'lifts.wristShort', color: '#d97706' },
+    { key: 'fingers', label: 'Fingers', short: 'Fingers', labelKey: 'lifts.fingers', shortKey: 'lifts.fingersShort', color: '#2563eb' }
   ];
+
+  function getLiftLabel(key, lang = 'en') {
+    const lift = LIFTS.find((l) => l.key === key);
+    if (!lift) return String(key || '');
+    return tr(lang, lift.labelKey);
+  }
+
+  function getLiftShort(key, lang = 'en') {
+    const lift = LIFTS.find((l) => l.key === key);
+    if (!lift) return String(key || '');
+    return tr(lang, lift.shortKey);
+  }
 
   const STANDARDS = {
     men: [
       {
         label: 'Under 80 kg',
+        labelKey: 'categories.under80',
         maxWeight: 80,
         biceps: { min: 45, max: 50 },
         sidePressure: { min: 45, max: 50 },
@@ -25,6 +87,7 @@
       },
       {
         label: 'Under 90 kg',
+        labelKey: 'categories.under90',
         maxWeight: 90,
         biceps: { min: 50, max: 55 },
         sidePressure: { min: 50, max: 55 },
@@ -33,6 +96,7 @@
       },
       {
         label: 'Under 100 kg',
+        labelKey: 'categories.under100',
         maxWeight: 100,
         biceps: { min: 55, max: 60 },
         sidePressure: { min: 55, max: 60 },
@@ -41,6 +105,7 @@
       },
       {
         label: '100+ kg',
+        labelKey: 'categories.over100',
         maxWeight: Infinity,
         biceps: { min: 60, minOnly: true },
         sidePressure: { min: 60, minOnly: true },
@@ -51,6 +116,7 @@
     women: [
       {
         label: 'Under 57 kg',
+        labelKey: 'categories.under57',
         maxWeight: 57,
         biceps: { min: 22, max: 26 },
         sidePressure: { min: 22, max: 26 },
@@ -59,6 +125,7 @@
       },
       {
         label: 'Under 63 kg',
+        labelKey: 'categories.under63',
         maxWeight: 63,
         biceps: { min: 26, max: 30 },
         sidePressure: { min: 26, max: 30 },
@@ -67,6 +134,7 @@
       },
       {
         label: 'Under 70 kg',
+        labelKey: 'categories.under70',
         maxWeight: 70,
         biceps: { min: 30, max: 35 },
         sidePressure: { min: 30, max: 35 },
@@ -75,6 +143,7 @@
       },
       {
         label: 'Under 78 kg',
+        labelKey: 'categories.under78',
         maxWeight: 78,
         biceps: { min: 35, max: 40 },
         sidePressure: { min: 35, max: 40 },
@@ -83,6 +152,7 @@
       },
       {
         label: '78+ kg',
+        labelKey: 'categories.over78',
         maxWeight: Infinity,
         biceps: { min: 40, minOnly: true },
         sidePressure: { min: 40, minOnly: true },
@@ -91,6 +161,11 @@
       }
     ]
   };
+
+  function formatWeightCategoryLabel(category, lang = 'en') {
+    if (!category) return '';
+    return category.labelKey ? tr(lang, category.labelKey) : category.label;
+  }
 
   function round1(value) {
     return +Number(value).toFixed(1);
@@ -141,7 +216,8 @@
     return Number.isFinite(num) ? num : NaN;
   }
 
-  function validateArmValues(armObj, armLabel = 'Arm') {
+  function validateArmValues(armObj, armLabel, lang = 'en') {
+    const resolvedArmLabel = armLabel || tr(lang, 'measure.armGeneric');
     if (!armObj) return { state: 'empty', errors: [] };
 
     const rawEntries = LIFTS.map((lift) => ({
@@ -161,13 +237,14 @@
 
     const errors = [];
     for (const entry of rawEntries) {
+      const liftLabel = getLiftLabel(entry.lift.key, lang);
       const isBlank = entry.raw == null || String(entry.raw).trim() === '';
       if (isBlank) {
-        errors.push(`${armLabel} ${entry.lift.label} is missing.`);
+        errors.push(tr(lang, 'errors.missingLift', { arm: resolvedArmLabel, lift: liftLabel }));
       } else if (!Number.isFinite(entry.num) || entry.num <= 0) {
-        errors.push(`${armLabel} ${entry.lift.label} must be greater than 0 kg.`);
+        errors.push(tr(lang, 'errors.nonPositiveLift', { arm: resolvedArmLabel, lift: liftLabel }));
       } else if (entry.num > MAX_KG) {
-        errors.push(`${armLabel} ${entry.lift.label} exceeds ${MAX_KG} kg.`);
+        errors.push(tr(lang, 'errors.exceedsMaxLift', { arm: resolvedArmLabel, lift: liftLabel, max: MAX_KG }));
       }
     }
 
@@ -233,16 +310,17 @@
     };
   }
 
-  function assessMetric(actual, target) {
+  function assessMetric(actual, target, lang = 'en') {
     if (target.value != null) {
       const delta = round1(actual - target.value);
+      const label = tr(lang, 'measure.targetLabel', { value: target.value });
       if (Math.abs(delta) <= 1) {
-        return { status: 'balanced', delta, label: `target ${target.value} kg` };
+        return { status: 'balanced', delta, label };
       }
       return {
         status: delta > 0 ? 'above' : 'below',
         delta,
-        label: `target ${target.value} kg`
+        label
       };
     }
 
@@ -267,7 +345,7 @@
     return `${rounded}${unit}`;
   }
 
-  function compareSnapshots(snapA, snapB) {
+  function compareSnapshots(snapA, snapB, lang = 'en') {
     if (!snapA || !snapB || !snapA.values || !snapB.values) return null;
 
     const metrics = LIFTS.map((lift) => {
@@ -275,10 +353,11 @@
       const b = round1(snapB.values[lift.key]);
       const deltaKg = round1(b - a);
       const deltaPct = a > 0 ? round1(((b - a) / a) * 100) : 0;
+      const liftLabel = getLiftLabel(lift.key, lang);
       return {
         key: lift.key,
-        label: lift.label,
-        short: lift.short,
+        label: liftLabel,
+        short: lang === 'en' ? lift.short : liftLabel,
         color: lift.color,
         a,
         b,
@@ -349,6 +428,7 @@
       return null;
     }
 
+    const lang = i18n ? i18n.normalizeLang(options.lang) : 'en';
     const latest = points[points.length - 1];
     if (targetMode === 'balanced') {
       const assessment = buildArmAssessment(latest.values, { mode: 'biomech' });
@@ -356,7 +436,7 @@
       return {
         kind: 'single',
         value: target.value,
-        label: `Balanced: ${target.value} kg`
+        label: tr(lang, 'compare.targetBalancedLabel', { value: target.value })
       };
     }
 
@@ -371,37 +451,51 @@
       if (!category) {
         return {
           kind: 'missing',
-          message: 'Add body weight to a measurement to show the Competitive target line.'
+          message: tr(lang, 'compare.missingWeightHint')
         };
       }
 
       const target = category[liftKey];
-      const gLabel = gender === 'women' ? 'Women' : 'Men';
+      const gLabel = tr(lang, gender === 'women' ? 'measure.genderWomen' : 'measure.genderMen');
+      const catLabel = formatWeightCategoryLabel(category, lang);
       if (target.minOnly) {
         return {
           kind: 'single',
           value: target.min,
-          label: `Competitive (${gLabel} · ${category.label}): >${target.min} kg`
+          label: tr(lang, 'compare.targetCompetitiveMinOnly', {
+            gender: gLabel,
+            category: catLabel,
+            min: target.min
+          })
         };
       }
       return {
         kind: 'range',
         min: target.min,
         max: target.max,
-        label: `Competitive (${gLabel} · ${category.label}): ${target.min}–${target.max} kg`
+        label: tr(lang, 'compare.targetCompetitiveRange', {
+          gender: gLabel,
+          category: catLabel,
+          min: target.min,
+          max: target.max
+        })
       };
     }
 
     return null;
   }
 
-  function buildSnapshotOptions(sessions, draft) {
+  function buildSnapshotOptions(sessions, draft, lang = 'en') {
     const options = [];
     const chronological = sortSessionsChronologically(sessions).reverse();
+    const rightShort = tr(lang, 'measure.rightShort');
+    const leftShort = tr(lang, 'measure.leftShort');
+    const rightInitial = tr(lang, 'measure.rightInitial');
+    const leftInitial = tr(lang, 'measure.leftInitial');
 
     if (draft) {
-      const rightValid = validateArmValues(draft.right, 'Right');
-      const leftValid = validateArmValues(draft.left, 'Left');
+      const rightValid = validateArmValues(draft.right, rightShort, lang);
+      const leftValid = validateArmValues(draft.left, leftShort, lang);
       const draftDate = isValidIsoDate(draft.date) ? draft.date : todayIsoDate();
       const displayDraftDate = formatDisplayDate(draftDate);
       if (rightValid.state === 'valid') {
@@ -411,8 +505,8 @@
           arm: 'right',
           date: draftDate,
           bodyWeight: parseNumericField(draft.weight),
-          label: `Draft (${displayDraftDate}) · Right`,
-          shortLabel: 'Draft R',
+          label: tr(lang, 'compare.draftLabel', { date: displayDraftDate, arm: rightShort }),
+          shortLabel: tr(lang, 'compare.draftShort', { armShort: rightInitial }),
           values: rightValid.values
         });
       }
@@ -423,8 +517,8 @@
           arm: 'left',
           date: draftDate,
           bodyWeight: parseNumericField(draft.weight),
-          label: `Draft (${displayDraftDate}) · Left`,
-          shortLabel: 'Draft L',
+          label: tr(lang, 'compare.draftLabel', { date: displayDraftDate, arm: leftShort }),
+          shortLabel: tr(lang, 'compare.draftShort', { armShort: leftInitial }),
           values: leftValid.values
         });
       }
@@ -440,8 +534,8 @@
           arm: 'right',
           date: s.date,
           bodyWeight: s.bodyWeight,
-          label: `${displayDate} · Right${weightText}`,
-          shortLabel: `${displayDate} R`,
+          label: `${displayDate} · ${rightShort}${weightText}`,
+          shortLabel: `${displayDate} ${rightInitial}`,
           values: { ...s.right }
         });
       }
@@ -452,8 +546,8 @@
           arm: 'left',
           date: s.date,
           bodyWeight: s.bodyWeight,
-          label: `${displayDate} · Left${weightText}`,
-          shortLabel: `${displayDate} L`,
+          label: `${displayDate} · ${leftShort}${weightText}`,
+          shortLabel: `${displayDate} ${leftInitial}`,
           values: { ...s.left }
         });
       }
@@ -497,7 +591,7 @@
 
   /* ===== Pure SVG Renderers ===== */
 
-  function renderPairedDeltaSVG(comp) {
+  function renderPairedDeltaSVG(comp, lang = 'en') {
     if (!comp) return '';
 
     const W = 420;
@@ -511,8 +605,11 @@
     const allVals = comp.metrics.flatMap((m) => [m.a, m.b]);
     const maxVal = Math.max(...allVals, 10) * 1.12;
 
-    const labelA = escapeHtml(comp.snapA.shortLabel || 'A');
-    const labelB = escapeHtml(comp.snapB.shortLabel || 'B');
+    const rawA = comp.snapA.shortLabel || 'A';
+    const rawB = comp.snapB.shortLabel || 'B';
+    const labelA = escapeHtml(rawA);
+    const labelB = escapeHtml(rawB);
+    const ariaText = escapeHtml(tr(lang, 'compare.pairAria', { a: rawA, b: rawB }));
 
     let rowsSvg = '';
     comp.metrics.forEach((m, idx) => {
@@ -522,11 +619,12 @@
       const barBColor = m.deltaKg >= 0 ? '#15803d' : '#b45309';
       const deltaColor = m.deltaKg > 0 ? '#15803d' : (m.deltaKg < 0 ? '#b91c1c' : '#5f6b7c');
       const deltaText = `${formatSigned(m.deltaKg, ' kg')} (${formatSigned(m.deltaPct, '%')})`;
+      const liftLabel = getLiftLabel(m.key, lang) || m.label;
 
       rowsSvg += `
         <g>
           ${idx > 0 ? `<line x1="${xStart}" y1="${y - 4}" x2="${xEnd}" y2="${y - 4}" stroke="#eef3f8" stroke-width="1" />` : ''}
-          <text x="${xStart}" y="${y + 13}" class="svg-lift" font-weight="700" fill="#18212f" font-family="DM Sans, sans-serif">${escapeHtml(m.label)}</text>
+          <text x="${xStart}" y="${y + 13}" class="svg-lift" font-weight="700" fill="#18212f" font-family="DM Sans, sans-serif">${escapeHtml(liftLabel)}</text>
           <text x="${xEnd}" y="${y + 13}" text-anchor="end" class="svg-delta" font-weight="600" fill="${deltaColor}" font-family="DM Mono, monospace">${escapeHtml(deltaText)}</text>
           <rect x="${xStart}" y="${y + 20}" width="${wA.toFixed(1)}" height="11" rx="4" fill="#cbd5e1" />
           <text x="${(xStart + wA + 6).toFixed(1)}" y="${y + 29}" class="svg-value" fill="#5f6b7c" font-family="DM Mono, monospace">${m.a} kg</text>
@@ -537,7 +635,7 @@
 
     return `
       <div class="svg-frame">
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Paired comparison chart between ${labelA} and ${labelB}">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ariaText}">
           <g>
             <rect x="8" y="8" width="12" height="12" rx="3" fill="#cbd5e1" />
             <text x="25" y="18" class="svg-legend" fill="#5f6b7c" font-family="DM Mono, monospace">A: ${labelA}</text>
@@ -596,7 +694,7 @@
     return d;
   }
 
-  function renderDynamicsSVG(points, liftKey, targetInfo, armLabel = 'right') {
+  function renderDynamicsSVG(points, liftKey, targetInfo, armLabel = 'right', lang = 'en') {
     if (!points || points.length === 0) return '';
 
     const lift = LIFTS.find((l) => l.key === liftKey) || LIFTS[0];
@@ -708,11 +806,14 @@
       }
     });
 
-    const headerLabel = `${armLabel === 'left' ? 'Left' : 'Right'} Arm · ${lift.label}`;
+    const armDisplay = tr(lang, armLabel === 'left' ? 'measure.leftArm' : 'measure.rightArm');
+    const liftDisplay = getLiftLabel(lift.key, lang);
+    const headerLabel = tr(lang, 'compare.dynamicsHeader', { arm: armDisplay, lift: liftDisplay });
+    const ariaLabel = tr(lang, 'compare.dynamicsAria', { header: headerLabel });
 
     return `
       <div class="svg-frame">
-        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(headerLabel)} dynamics chart">
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(ariaLabel)}">
           <defs>
             <linearGradient id="dynAreaGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="${lift.color}" stop-opacity="0.24" />
@@ -734,14 +835,14 @@
 
   /* ===== JSON Import / Export / Merge ===== */
 
-  function sanitizeSession(raw, idx) {
+  function sanitizeSession(raw, idx, lang = 'en') {
     if (!raw || typeof raw !== 'object') {
-      throw new Error(`Session #${idx + 1} is not a valid object.`);
+      throw new Error(tr(lang, 'importErrors.sessionNotObject', { num: idx + 1 }));
     }
 
     const date = isValidIsoDate(raw.date) ? raw.date : null;
     if (!date) {
-      throw new Error(`Session #${idx + 1} has an invalid date (expected YYYY-MM-DD).`);
+      throw new Error(tr(lang, 'importErrors.invalidDate', { num: idx + 1 }));
     }
 
     const gender = raw.gender === 'women' ? 'women' : 'men';
@@ -749,22 +850,22 @@
     if (raw.bodyWeight != null && raw.bodyWeight !== '') {
       const bw = Number(raw.bodyWeight);
       if (!Number.isFinite(bw) || bw <= 0 || bw > MAX_KG) {
-        throw new Error(`Session ${formatDisplayDate(date)} has invalid body weight.`);
+        throw new Error(tr(lang, 'importErrors.invalidBodyWeight', { date: formatDisplayDate(date) }));
       }
       bodyWeight = round1(bw);
     }
 
-    const rightCheck = validateArmValues(raw.right, 'Right');
-    const leftCheck = validateArmValues(raw.left, 'Left');
+    const rightCheck = validateArmValues(raw.right, tr(lang, 'measure.rightShort'), lang);
+    const leftCheck = validateArmValues(raw.left, tr(lang, 'measure.leftShort'), lang);
 
     if (rightCheck.state === 'partial' || rightCheck.state === 'invalid') {
-      throw new Error(`Session ${formatDisplayDate(date)}: ${rightCheck.errors[0]}`);
+      throw new Error(tr(lang, 'importErrors.armError', { date: formatDisplayDate(date), error: rightCheck.errors[0] }));
     }
     if (leftCheck.state === 'partial' || leftCheck.state === 'invalid') {
-      throw new Error(`Session ${formatDisplayDate(date)}: ${leftCheck.errors[0]}`);
+      throw new Error(tr(lang, 'importErrors.armError', { date: formatDisplayDate(date), error: leftCheck.errors[0] }));
     }
     if (rightCheck.state !== 'valid' && leftCheck.state !== 'valid') {
-      throw new Error(`Session ${formatDisplayDate(date)} must include at least one complete arm (Right or Left).`);
+      throw new Error(tr(lang, 'importErrors.needOneArm', { date: formatDisplayDate(date) }));
     }
 
     const nowIso = new Date().toISOString();
@@ -780,19 +881,19 @@
     };
   }
 
-  function parseAndValidateImport(jsonText) {
+  function parseAndValidateImport(jsonText, lang = 'en') {
     let parsed;
     try {
       parsed = JSON.parse(jsonText);
     } catch {
-      throw new Error('File is not valid JSON.');
+      throw new Error(tr(lang, 'importErrors.notJson'));
     }
 
     if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.sessions)) {
-      throw new Error('Invalid backup format: missing "sessions" array.');
+      throw new Error(tr(lang, 'importErrors.missingSessions'));
     }
 
-    const sessions = parsed.sessions.map((item, idx) => sanitizeSession(item, idx));
+    const sessions = parsed.sessions.map((item, idx) => sanitizeSession(item, idx, lang));
     const preferences = {
       mode: parsed.preferences && parsed.preferences.mode === 'competitive' ? 'competitive' : 'biomech',
       gender: parsed.preferences && parsed.preferences.gender === 'women' ? 'women' : 'men'
@@ -930,6 +1031,27 @@
       }
     }
 
+    function loadStoredLang() {
+      try {
+        return i18n ? localStorage.getItem(i18n.LANG_STORAGE_KEY) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveStoredLang(lang) {
+      try {
+        if (i18n) localStorage.setItem(i18n.LANG_STORAGE_KEY, lang);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    const browserLangs = typeof navigator !== 'undefined'
+      ? (Array.isArray(navigator.languages) && navigator.languages.length > 0 ? navigator.languages : [navigator.language])
+      : [];
+    let currentLang = i18n ? i18n.detectInitialLanguage(loadStoredLang(), browserLangs) : 'en';
+
     let state = loadState();
     let draft = loadDraft(state.preferences);
     let compareSubview = 'pair';
@@ -946,6 +1068,8 @@
     let toastTimer = null;
 
     // Elements
+    const langEnBtn = document.getElementById('langEn');
+    const langFiBtn = document.getElementById('langFi');
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 
@@ -1032,7 +1156,58 @@
       }, 3000);
     }
 
-    function activateTab(tabId) {
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+
+      if (langEnBtn && langFiBtn) {
+        const isFi = currentLang === 'fi';
+        langEnBtn.classList.toggle('active', !isFi);
+        langEnBtn.setAttribute('aria-pressed', String(!isFi));
+        langFiBtn.classList.toggle('active', isFi);
+        langFiBtn.setAttribute('aria-pressed', String(isFi));
+      }
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = tr(currentLang, el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        el.innerHTML = tr(currentLang, el.getAttribute('data-i18n-html'));
+      });
+      document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+        el.setAttribute('aria-label', tr(currentLang, el.getAttribute('data-i18n-aria-label')));
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+        el.setAttribute('title', tr(currentLang, el.getAttribute('data-i18n-title')));
+      });
+      document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+        el.setAttribute('alt', tr(currentLang, el.getAttribute('data-i18n-alt')));
+      });
+
+      syncFormFromDraft();
+      renderCompareTab();
+      renderHistoryList();
+    }
+
+    if (langEnBtn) {
+      langEnBtn.addEventListener('click', () => {
+        if (currentLang === 'en') return;
+        currentLang = 'en';
+        saveStoredLang('en');
+        applyTranslations();
+      });
+    }
+
+    if (langFiBtn) {
+      langFiBtn.addEventListener('click', () => {
+        if (currentLang === 'fi') return;
+        currentLang = 'fi';
+        saveStoredLang('fi');
+        applyTranslations();
+      });
+    }
+
+    function activateTab(tabId, options = {}) {
+      const updateHash = options.updateHash !== false;
       tabs.forEach((tab) => {
         const selected = tab.id === tabId;
         tab.setAttribute('aria-selected', selected ? 'true' : 'false');
@@ -1043,12 +1218,35 @@
         if (isMatch) panel.setAttribute('tabindex', '0');
         else panel.removeAttribute('tabindex');
       });
+      if (updateHash) {
+        const route = TAB_TO_ROUTE[tabId] || 'measure';
+        const canonicalHash = `#/${route}`;
+        if (window.location.hash !== canonicalHash) {
+          window.location.hash = canonicalHash;
+        }
+      }
       if (tabId === 'tab-compare') {
         renderCompareTab();
       } else if (tabId === 'tab-history') {
         renderHistoryList();
       }
     }
+
+    function syncRouteFromHash(options = {}) {
+      const parsed = parseRouteHash(window.location.hash);
+      if (options.replaceInvalid && window.location.hash !== parsed.canonicalHash) {
+        try {
+          window.history.replaceState(null, '', parsed.canonicalHash);
+        } catch {
+          // Ignore replaceState failures in restricted contexts
+        }
+      }
+      activateTab(parsed.tabId, { updateHash: false });
+    }
+
+    window.addEventListener('hashchange', () => {
+      syncRouteFromHash({ replaceInvalid: true });
+    });
 
     tabs.forEach((tab, idx) => {
       tab.addEventListener('click', () => activateTab(tab.id));
@@ -1077,7 +1275,7 @@
       genderWomenBtn.classList.toggle('active', isWomen);
       genderWomenBtn.setAttribute('aria-pressed', String(isWomen));
 
-      weightLabel.textContent = isCompetitive ? 'Body Weight *' : 'Body Weight';
+      weightLabel.textContent = tr(currentLang, isCompetitive ? 'measure.weightLabelRequired' : 'measure.weightLabel');
       sessionDateInput.value = draft.date || todayIsoDate();
       weightInput.value = draft.weight ?? '';
 
@@ -1094,10 +1292,12 @@
 
       editingBanner.classList.toggle('hidden', !draft.editingId);
       if (draft.editingId) {
-        editingBannerText.textContent = `Editing saved session (${formatDisplayDate(draft.date)})`;
-        saveSessionBtn.textContent = 'Update';
+        editingBannerText.textContent = tr(currentLang, 'measure.editingBanner', {
+          date: formatDisplayDate(draft.date)
+        });
+        saveSessionBtn.textContent = tr(currentLang, 'measure.update');
       } else {
-        saveSessionBtn.textContent = 'Save';
+        saveSessionBtn.textContent = tr(currentLang, 'measure.save');
       }
 
       updateArmIndicators();
@@ -1112,8 +1312,8 @@
     }
 
     function updateArmIndicators() {
-      const rightValid = validateArmValues(draft.right, 'Right').state === 'valid';
-      const leftValid = validateArmValues(draft.left, 'Left').state === 'valid';
+      const rightValid = validateArmValues(draft.right, tr(currentLang, 'measure.rightShort'), currentLang).state === 'valid';
+      const leftValid = validateArmValues(draft.left, tr(currentLang, 'measure.leftShort'), currentLang).state === 'valid';
       dotRight.classList.toggle('is-filled', rightValid);
       dotLeft.classList.toggle('is-filled', leftValid);
     }
@@ -1122,14 +1322,18 @@
       const targetMax = target.value != null ? target.value : (target.max != null ? target.max : target.min);
       const cap = Math.max(actual, targetMax, target.min || 0) * 1.3;
       const actualPct = Math.min((actual / cap) * 100, 100);
-      const result = assessMetric(actual, target);
+      const result = assessMetric(actual, target, currentLang);
       const color = result.status === 'below' ? 'red' : 'green';
       const noteClass = result.status === 'below' ? 'note-red' : 'note-green';
       const actualClass = result.status === 'below' ? 'stat-actual-low' : 'stat-actual-ok';
 
-      let noteText = 'Balanced';
-      if (result.status === 'above') noteText = `Above target by ${Math.abs(result.delta)} kg`;
-      if (result.status === 'below') noteText = `Below target by ${Math.abs(result.delta)} kg`;
+      let noteText = tr(currentLang, 'measure.balanced');
+      if (result.status === 'above') {
+        noteText = tr(currentLang, 'measure.aboveTarget', { delta: Math.abs(result.delta) });
+      }
+      if (result.status === 'below') {
+        noteText = tr(currentLang, 'measure.belowTarget', { delta: Math.abs(result.delta) });
+      }
 
       const idealLinePct = target.value != null ? (target.value / cap) * 100 : null;
       const rangeMinPct = target.min != null ? (target.min / cap) * 100 : null;
@@ -1165,8 +1369,8 @@
 
     function renderLiveAssessment() {
       const activeKey = draft.activeArm === 'left' ? 'left' : 'right';
-      const armLabel = activeKey === 'right' ? 'Right Arm' : 'Left Arm';
-      const armCheck = validateArmValues(draft[activeKey], armLabel);
+      const armLabel = tr(currentLang, activeKey === 'right' ? 'measure.rightArm' : 'measure.leftArm');
+      const armCheck = validateArmValues(draft[activeKey], armLabel, currentLang);
       const weightNum = parseNumericField(draft.weight);
 
       let weightErr = '';
@@ -1174,10 +1378,10 @@
         if (String(draft.weight ?? '').trim() === '') {
           weightErr = '';
         } else if (!Number.isFinite(weightNum) || weightNum <= 0 || weightNum > MAX_KG) {
-          weightErr = `Body weight must be between 1 and ${MAX_KG} kg.`;
+          weightErr = tr(currentLang, 'errors.invalidWeight', { max: MAX_KG });
         }
       } else if (String(draft.weight ?? '').trim() !== '' && (!Number.isFinite(weightNum) || weightNum <= 0 || weightNum > MAX_KG)) {
-        weightErr = `Body weight must be between 1 and ${MAX_KG} kg.`;
+        weightErr = tr(currentLang, 'errors.invalidWeight', { max: MAX_KG });
       }
 
       if (weightErr) {
@@ -1206,19 +1410,19 @@
       });
 
       assessmentSection.classList.remove('hidden');
-      assessmentTitle.textContent = `Balance Assessment — ${armLabel}`;
+      assessmentTitle.textContent = tr(currentLang, 'measure.assessmentTitle', { arm: armLabel });
       if (data.mode === 'competitive' && data.category) {
-        const gLabel = data.gender === 'women' ? 'Women' : 'Men';
-        assessmentBadge.textContent = `${gLabel} · ${data.category.label}`;
+        const gLabel = tr(currentLang, data.gender === 'women' ? 'measure.genderWomen' : 'measure.genderMen');
+        assessmentBadge.textContent = `${gLabel} · ${formatWeightCategoryLabel(data.category, currentLang)}`;
       } else {
-        assessmentBadge.textContent = 'Biomechanical';
+        assessmentBadge.textContent = tr(currentLang, 'measure.biomechShort');
       }
 
       statsEl.innerHTML =
-        renderStat('Biceps', data.biceps, data.targets.biceps) +
-        renderStat('Side Pressure', data.sidePressure, data.targets.sidePressure) +
-        renderStat('Wrist', data.wrist, data.targets.wrist) +
-        renderStat('Fingers', data.fingers, data.targets.fingers);
+        renderStat(getLiftLabel('biceps', currentLang), data.biceps, data.targets.biceps) +
+        renderStat(getLiftLabel('sidePressure', currentLang), data.sidePressure, data.targets.sidePressure) +
+        renderStat(getLiftLabel('wrist', currentLang), data.wrist, data.targets.wrist) +
+        renderStat(getLiftLabel('fingers', currentLang), data.fingers, data.targets.fingers);
     }
 
     // Form Listeners
@@ -1294,7 +1498,7 @@
       saveDraft(draft);
       showError('');
       syncFormFromDraft();
-      showToast('Inputs cleared');
+      showToast(tr(currentLang, 'toasts.cleared'));
     });
 
     cancelEditBtn.addEventListener('click', () => {
@@ -1309,7 +1513,7 @@
 
       const dateVal = (draft.date || '').trim();
       if (!isValidIsoDate(dateVal)) {
-        showError('Please choose a valid measurement date.');
+        showError(tr(currentLang, 'errors.invalidDate'));
         sessionDateInput.focus();
         return;
       }
@@ -1317,18 +1521,18 @@
       const weightRaw = String(draft.weight ?? '').trim();
       const weightNum = parseNumericField(weightRaw);
       if (draft.mode === 'competitive' && !weightRaw) {
-        showError('Body weight is required in Competitive Standards mode.');
+        showError(tr(currentLang, 'errors.weightRequired'));
         weightInput.focus();
         return;
       }
       if (weightRaw && (!Number.isFinite(weightNum) || weightNum <= 0 || weightNum > MAX_KG)) {
-        showError(`Body weight must be between 1 and ${MAX_KG} kg.`);
+        showError(tr(currentLang, 'errors.invalidWeight', { max: MAX_KG }));
         weightInput.focus();
         return;
       }
 
-      const rightCheck = validateArmValues(draft.right, 'Right arm');
-      const leftCheck = validateArmValues(draft.left, 'Left arm');
+      const rightCheck = validateArmValues(draft.right, tr(currentLang, 'measure.rightArm'), currentLang);
+      const leftCheck = validateArmValues(draft.left, tr(currentLang, 'measure.leftArm'), currentLang);
 
       if (rightCheck.state === 'partial' || rightCheck.state === 'invalid') {
         showError(rightCheck.errors[0]);
@@ -1339,7 +1543,7 @@
         return;
       }
       if (rightCheck.state !== 'valid' && leftCheck.state !== 'valid') {
-        showError('Enter all 4 lifts for at least one arm (Right or Left) before saving.');
+        showError(tr(currentLang, 'errors.needOneArm'));
         liftInputs.biceps.focus();
         return;
       }
@@ -1363,7 +1567,7 @@
         if (idx >= 0) state.sessions[idx] = updatedSession;
         else state.sessions.push(updatedSession);
         saveState(state);
-        showToast('Session updated');
+        showToast(tr(currentLang, 'toasts.updated'));
       } else {
         const newSession = {
           id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -1377,7 +1581,7 @@
         };
         state.sessions.push(newSession);
         saveState(state);
-        showToast('Measurement saved to device');
+        showToast(tr(currentLang, 'toasts.saved'));
       }
 
       draft = createDefaultDraft(state.preferences);
@@ -1416,7 +1620,8 @@
       const series = buildArmSeries(state.sessions, dynamicsArm);
       if (series.points.length === 0) {
         dynamicsTargetHint.classList.add('hidden');
-        dynamicsChartContainer.innerHTML = `<div class="empty-state">No saved ${isRight ? 'Right' : 'Left'} arm measurements yet. Save a measurement on the Measure tab or import a JSON backup.</div>`;
+        const armText = tr(currentLang, isRight ? 'measure.rightArm' : 'measure.leftArm');
+        dynamicsChartContainer.innerHTML = `<div class="empty-state">${escapeHtml(tr(currentLang, 'compare.emptyDynamics', { arm: armText }))}</div>`;
         return;
       }
 
@@ -1436,13 +1641,14 @@
 
       if (filteredPoints.length === 0) {
         dynamicsTargetHint.classList.add('hidden');
-        dynamicsChartContainer.innerHTML = '<div class="empty-state">No measurements found in this date range. Adjust the From/To dates above.</div>';
+        dynamicsChartContainer.innerHTML = `<div class="empty-state">${escapeHtml(tr(currentLang, 'compare.emptyDateRange'))}</div>`;
         return;
       }
 
       const targetInfo = resolveDynamicsTarget(filteredPoints, dynamicsMetric, dynamicsTargetMode, {
         fallbackWeight: parseNumericField(draft.weight),
-        gender: state.preferences.gender
+        gender: state.preferences.gender,
+        lang: currentLang
       });
 
       if (targetInfo && targetInfo.kind === 'missing') {
@@ -1452,7 +1658,7 @@
         dynamicsTargetHint.classList.add('hidden');
       }
 
-      dynamicsChartContainer.innerHTML = renderDynamicsSVG(filteredPoints, dynamicsMetric, targetInfo, dynamicsArm);
+      dynamicsChartContainer.innerHTML = renderDynamicsSVG(filteredPoints, dynamicsMetric, targetInfo, dynamicsArm, currentLang);
     }
 
     function syncPresetDropdown(presets) {
@@ -1472,11 +1678,11 @@
     }
 
     function renderPairView() {
-      const options = buildSnapshotOptions(state.sessions, draft);
+      const options = buildSnapshotOptions(state.sessions, draft, currentLang);
       if (options.length < 2) {
         selectSnapA.innerHTML = '';
         selectSnapB.innerHTML = '';
-        pairChartContainer.innerHTML = '<div class="empty-state">Save at least two arm measurements (for example Left &amp; Right, or two dates) to compare them side by side.</div>';
+        pairChartContainer.innerHTML = `<div class="empty-state">${escapeHtml(tr(currentLang, 'compare.emptyPair'))}</div>`;
         pairPresetSelect.disabled = true;
         swapPairBtn.disabled = true;
         syncPresetDropdown({});
@@ -1504,16 +1710,20 @@
 
       const snapA = options.find((o) => o.id === selectedSnapAId);
       const snapB = options.find((o) => o.id === selectedSnapBId);
-      const comp = compareSnapshots(snapA, snapB);
-      pairChartContainer.innerHTML = comp ? renderPairedDeltaSVG(comp) : '';
+      const comp = compareSnapshots(snapA, snapB, currentLang);
+      pairChartContainer.innerHTML = comp ? renderPairedDeltaSVG(comp, currentLang) : '';
     }
 
     function formatArmRow(label, vals) {
       if (!vals) return '';
+      const bShort = getLiftShort('biceps', currentLang);
+      const sShort = getLiftShort('sidePressure', currentLang);
+      const wShort = getLiftShort('wrist', currentLang);
+      const fShort = getLiftShort('fingers', currentLang);
       return `
         <div class="history-arm-box">
           <div class="history-arm-title">${escapeHtml(label)}</div>
-          <div>B: ${vals.biceps} · S: ${vals.sidePressure} · W: ${vals.wrist} · F: ${vals.fingers} kg</div>
+          <div>${escapeHtml(bShort)}: ${vals.biceps} · ${escapeHtml(sShort)}: ${vals.sidePressure} · ${escapeHtml(wShort)}: ${vals.wrist} · ${escapeHtml(fShort)}: ${vals.fingers} kg</div>
         </div>`;
     }
 
@@ -1522,13 +1732,18 @@
       historyCount.textContent = String(sorted.length);
 
       if (sorted.length === 0) {
-        historyList.innerHTML = '<div class="empty-state">No saved sessions on this device yet.</div>';
+        historyList.innerHTML = `<div class="empty-state">${escapeHtml(tr(currentLang, 'history.empty'))}</div>`;
         return;
       }
 
+      const rightLabel = tr(currentLang, 'measure.rightArm');
+      const leftLabel = tr(currentLang, 'measure.leftArm');
+      const editBtnText = tr(currentLang, 'history.editBtn');
+      const deleteBtnText = tr(currentLang, 'history.deleteBtn');
+
       historyList.innerHTML = sorted.map((s) => {
-        const bw = Number.isFinite(s.bodyWeight) ? `${s.bodyWeight} kg` : 'BW —';
-        const genderLabel = s.gender === 'women' ? 'Women' : 'Men';
+        const bw = Number.isFinite(s.bodyWeight) ? `${s.bodyWeight} kg` : tr(currentLang, 'history.bwEmpty');
+        const genderLabel = tr(currentLang, s.gender === 'women' ? 'measure.genderWomen' : 'measure.genderMen');
         return `
           <article class="history-item">
             <div class="history-item-top">
@@ -1537,13 +1752,13 @@
                 <div class="history-meta">${escapeHtml(bw)} · ${escapeHtml(genderLabel)}</div>
               </div>
               <div class="history-actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-action="edit-session" data-id="${escapeHtml(s.id)}">Load / Edit</button>
-                <button type="button" class="btn btn-danger btn-sm" data-action="delete-session" data-id="${escapeHtml(s.id)}">Delete</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit-session" data-id="${escapeHtml(s.id)}">${escapeHtml(editBtnText)}</button>
+                <button type="button" class="btn btn-danger btn-sm" data-action="delete-session" data-id="${escapeHtml(s.id)}">${escapeHtml(deleteBtnText)}</button>
               </div>
             </div>
             <div class="history-arms">
-              ${formatArmRow('Right Arm', s.right)}
-              ${formatArmRow('Left Arm', s.left)}
+              ${formatArmRow(rightLabel, s.right)}
+              ${formatArmRow(leftLabel, s.left)}
             </div>
           </article>`;
       }).join('');
@@ -1609,7 +1824,7 @@
 
     pairPresetSelect.addEventListener('change', () => {
       const val = pairPresetSelect.value;
-      const presets = findPresetIds(buildSnapshotOptions(state.sessions, draft));
+      const presets = findPresetIds(buildSnapshotOptions(state.sessions, draft, currentLang));
       if (val === 'rightPrev' && presets.rightPrev) {
         [selectedSnapAId, selectedSnapBId] = presets.rightPrev;
         renderPairView();
@@ -1657,7 +1872,9 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (action === 'delete-session') {
         pendingDeleteId = id;
-        deleteDialogSummary.textContent = `Delete session from ${formatDisplayDate(session.date)}? This cannot be undone.`;
+        deleteDialogSummary.textContent = tr(currentLang, 'dialogs.deleteConfirmSummary', {
+          date: formatDisplayDate(session.date)
+        });
         deleteDialog.showModal();
       }
     });
@@ -1684,9 +1901,9 @@
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        showToast(`Exported ${state.sessions.length} session(s)`);
+        showToast(tr(currentLang, 'toasts.exported', { count: state.sessions.length }));
       } catch {
-        showToast('Export failed on this browser.');
+        showToast(tr(currentLang, 'toasts.exportFailed'));
       }
     });
 
@@ -1697,12 +1914,18 @@
 
       try {
         const text = await file.text();
-        pendingImport = parseAndValidateImport(text);
-        const exportedHint = pendingImport.exportedAt ? ` (exported ${formatDisplayDate(pendingImport.exportedAt.slice(0, 10))})` : '';
-        importDialogSummary.textContent = `Found ${pendingImport.sessions.length} valid session(s)${exportedHint}. Merge new/updated sessions with your current ${state.sessions.length} session(s), or replace everything?`;
+        pendingImport = parseAndValidateImport(text, currentLang);
+        const exportedHint = pendingImport.exportedAt
+          ? tr(currentLang, 'dialogs.importExportedHint', { date: formatDisplayDate(pendingImport.exportedAt.slice(0, 10)) })
+          : '';
+        importDialogSummary.textContent = tr(currentLang, 'dialogs.importSummary', {
+          count: pendingImport.sessions.length,
+          hint: exportedHint,
+          current: state.sessions.length
+        });
         importDialog.showModal();
       } catch (err) {
-        showToast(err.message || 'Invalid backup file.');
+        showToast(err.message || tr(currentLang, 'importErrors.invalidBackupFallback'));
       }
     });
 
@@ -1716,7 +1939,7 @@
         state.sessions = res.sessions;
         saveState(state);
         renderHistoryList();
-        showToast(`Merged: ${res.addedCount} added, ${res.updatedCount} updated`);
+        showToast(tr(currentLang, 'toasts.merged', { added: res.addedCount, updated: res.updatedCount }));
       } else if (action === 'replace') {
         state.sessions = replaceSessions(pendingImport.sessions);
         state.preferences = { ...pendingImport.preferences };
@@ -1726,7 +1949,7 @@
         saveDraft(draft);
         syncFormFromDraft();
         renderHistoryList();
-        showToast(`Restored ${state.sessions.length} session(s)`);
+        showToast(tr(currentLang, 'toasts.restored', { count: state.sessions.length }));
       }
       pendingImport = null;
     });
@@ -1743,7 +1966,7 @@
         }
         saveState(state);
         renderHistoryList();
-        showToast('Session deleted');
+        showToast(tr(currentLang, 'toasts.deleted'));
       }
       pendingDeleteId = null;
     });
@@ -1795,8 +2018,9 @@
       footerYearEl.textContent = String(new Date().getFullYear());
     }
 
-    // Initial render
-    syncFormFromDraft();
+    // Initial translation, route sync, and render
+    applyTranslations();
+    syncRouteFromHash({ replaceInvalid: true });
   }
 
   if (typeof document !== 'undefined') {
@@ -1808,8 +2032,14 @@
   }
 
   const exportsObj = {
+    ROUTES,
+    TAB_TO_ROUTE,
+    parseRouteHash,
     LIFTS,
     STANDARDS,
+    getLiftLabel,
+    getLiftShort,
+    formatWeightCategoryLabel,
     round1,
     isValidIsoDate,
     formatDisplayDate,

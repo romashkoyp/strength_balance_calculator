@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const app = require('../app.js');
+const i18n = require('../i18n.js');
 
 test('Biomechanical balance math and +-1 kg tolerance', () => {
   const res = app.buildArmAssessment(
@@ -241,4 +242,102 @@ test('mergeSessions and replaceSessions handle IDs and timestamps cleanly', () =
   const replaced = app.replaceSessions(incoming);
   assert.equal(replaced.length, 2);
   assert.equal(replaced.find((s) => s.id === 'local_only'), undefined);
+});
+
+test('parseRouteHash resolves all 4 routes, normalizes casing/slashes, and defaults unknown hashes to measure', () => {
+  assert.deepEqual(app.parseRouteHash('#/measure'), {
+    route: 'measure',
+    tabId: 'tab-measure',
+    canonicalHash: '#/measure',
+    isValid: true
+  });
+  assert.deepEqual(app.parseRouteHash('#/compare'), {
+    route: 'compare',
+    tabId: 'tab-compare',
+    canonicalHash: '#/compare',
+    isValid: true
+  });
+  assert.deepEqual(app.parseRouteHash('#history/'), {
+    route: 'history',
+    tabId: 'tab-history',
+    canonicalHash: '#/history',
+    isValid: true
+  });
+  assert.deepEqual(app.parseRouteHash('#/ABOUT'), {
+    route: 'about',
+    tabId: 'tab-about',
+    canonicalHash: '#/about',
+    isValid: true
+  });
+  assert.deepEqual(app.parseRouteHash(''), {
+    route: 'measure',
+    tabId: 'tab-measure',
+    canonicalHash: '#/measure',
+    isValid: false
+  });
+  assert.deepEqual(app.parseRouteHash('#/nonexistent'), {
+    route: 'measure',
+    tabId: 'tab-measure',
+    canonicalHash: '#/measure',
+    isValid: false
+  });
+});
+
+test('detectInitialLanguage respects stored preference, auto-detects Finnish, and falls back to English', () => {
+  assert.equal(i18n.detectInitialLanguage('en', ['fi-FI']), 'en');
+  assert.equal(i18n.detectInitialLanguage('fi', ['en-US']), 'fi');
+  assert.equal(i18n.detectInitialLanguage(null, ['en-US', 'fi-FI']), 'fi');
+  assert.equal(i18n.detectInitialLanguage('', ['fi']), 'fi');
+  assert.equal(i18n.detectInitialLanguage(null, ['sv-SE', 'en-GB']), 'en');
+  assert.equal(i18n.detectInitialLanguage(null, []), 'en');
+});
+
+test('TRANSLATIONS.en and TRANSLATIONS.fi have identical non-empty keys', () => {
+  const enKeys = Object.keys(i18n.TRANSLATIONS.en).sort();
+  const fiKeys = Object.keys(i18n.TRANSLATIONS.fi).sort();
+  assert.deepEqual(fiKeys, enKeys);
+
+  for (const key of enKeys) {
+    assert.equal(typeof i18n.TRANSLATIONS.en[key], 'string');
+    assert.ok(i18n.TRANSLATIONS.en[key].trim().length > 0, `Empty EN string for ${key}`);
+    assert.equal(typeof i18n.TRANSLATIONS.fi[key], 'string');
+    assert.ok(i18n.TRANSLATIONS.fi[key].trim().length > 0, `Empty FI string for ${key}`);
+  }
+});
+
+test('Finnish localization formats validation, assessment, snapshots, and dynamics SVG cleanly', () => {
+  const partial = app.validateArmValues({ biceps: 40, sidePressure: '', wrist: 50, fingers: 55 }, 'Oikea käsi', 'fi');
+  assert.equal(partial.state, 'partial');
+  assert.equal(partial.errors[0], 'Oikea käsi: Sivupaine puuttuu.');
+
+  const metric = app.assessMetric(40, { value: 45 }, 'fi');
+  assert.equal(metric.label, 'tavoite 45 kg');
+
+  const points = [
+    { date: '2026-10-01', displayDate: '01.10.2026', bodyWeight: 85, gender: 'men', values: { biceps: 45, sidePressure: 44, wrist: 62, fingers: 68 } },
+    { date: '2026-12-01', displayDate: '01.12.2026', bodyWeight: 85, gender: 'men', values: { biceps: 49, sidePressure: 47, wrist: 66, fingers: 72 } }
+  ];
+  const targetInfo = app.resolveDynamicsTarget(points, 'biceps', 'competitive', { lang: 'fi' });
+  assert.equal(targetInfo.label, 'Kilpa (Miehet · Alle 90 kg): 50–55 kg');
+
+  const dynSvg = app.renderDynamicsSVG(points, 'biceps', targetInfo, 'right', 'fi');
+  assert.match(dynSvg, /Oikea käsi · Hauis/);
+  assert.match(dynSvg, /Kilpa \(Miehet · Alle 90 kg\): 50–55 kg/);
+
+  const options = app.buildSnapshotOptions([
+    {
+      id: 's1',
+      date: '2026-12-01',
+      bodyWeight: 85,
+      gender: 'men',
+      right: { biceps: 45, sidePressure: 44, wrist: 62, fingers: 68 },
+      left: { biceps: 43, sidePressure: 42, wrist: 60, fingers: 66 }
+    }
+  ], null, 'fi');
+  assert.equal(options[0].shortLabel, '01.12.2026 O');
+  assert.equal(options[1].shortLabel, '01.12.2026 V');
+
+  const comp = app.compareSnapshots(options[1], options[0], 'fi');
+  assert.equal(comp.metrics[0].label, 'Hauis');
+  assert.equal(comp.metrics[1].label, 'Sivupaine');
 });

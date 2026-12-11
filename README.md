@@ -4,17 +4,18 @@
 3. Save dated check-ins locally on your device, export/restore timestamped `.json` backups (Merge or Replace), and inspect progress dynamics or any Left/Right/date pair via pure-SVG charts.
 
 ## Features
-- **4-Tab Mobile-First UI (Zero External Libraries):** `Measure`, `Compare`, `History`, and `About` built with vanilla HTML, CSS, and pure inline SVG.
+- **4-Tab Mobile-First UI with Hash Routing (Zero External Libraries):** `Measure` (`#/measure`), `Compare` (`#/compare`), `History` (`#/history`), and `About` (`#/about`) built with vanilla HTML, CSS, and pure inline SVG.
+- **English & Finnish (`EN / FI`) Localization:** Header language switcher persisted in `localStorage` (`sbc_lang_v1`), with automatic Finnish detection on first visit and full UI/About/chart translation (while keeping the **Armwrestling Balance Calculator** title intact).
 - **Left & Right Arm Sessions:** Switch between Right Arm and Left Arm within a dated check-in (save either or both arms), with equal-width `Save` / `Clear` buttons that activate once data is entered.
 - **Men & Women Competitive Standards:** Choose **Biomechanical Balance** (internal proportionality independent of body weight) or **Competitive Standards** with **Men** (`<80`, `<90`, `<100`, `100+ kg`) and **Women** (`<57`, `<63`, `<70`, `<78`, `78+ kg`, SKVL/IFA classes with provisional kg benchmarks).
 - **Compare View (100% Mobile-Width Charts):**
   - **Compare Any Two** (default): Dropdown preset selector (`Right: Latest vs Prev`, `Left: Latest vs Prev`, `Latest L vs R`, `Custom`) + `Swap A ↔ B` and paired horizontal delta bars.
   - **Dynamics Over Time:** Dropdown controls for `Arm`, `Movement` (`Biceps`, `Side Pressure`, `Wrist`, `Fingers`), `Target Line` (`None`, `Balanced`, `Competitive`), and `Date Range` (`Last 6`, `Last 12`, `All`, `Custom` From/To). Renders a smooth curved area chart with `kg` Y-axis, left-aligned dashed target lines, and `DD.MM.YYYY` dates.
 - **History & JSON Backup:** Dedicated History tab (`DD.MM.YYYY` dates) backed by browser `localStorage` (`sbc_state_v1`), with timestamped `.json` Export and Import (Merge or Replace). Ready-to-import sample files are in `examples/` (`man-competitive.json`, `man-biomech.json`, `woman-competitive.json`, `woman-biomech.json`).
-- **About Tab:** Explains mode purposes, calculation formulas, Men/Women reference tables, and movement setup notes.
+- **About Tab & Mobile QR Share:** Explains mode purposes, calculation formulas, Men/Women reference tables, movement setup notes, and displays a mobile-only QR code (`images/qrcode.png`) at the end of the page.
 
 ## Project Structure & Local Testing
-- `index.html`, `styles.css`, `app.js` — Static zero-build application
+- `index.html`, `styles.css`, `i18n.js`, `app.js` — Static zero-build application
 - `examples/` — Sample JSON backup files for Men/Women and Competitive/Biomechanical modes
 - `tests/app.test.js` — Node built-in unit tests (`node --test tests/app.test.js`)
 
